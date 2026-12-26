@@ -12,7 +12,7 @@ Drivers (v9):
   - SB Acoustics SB26STAC-C000-4 (tweeter, DSP gain -9.0 dB)
 
 Crossovers: BW4 at 200 Hz + LR4 at 1100 Hz
-Baffle step: cabinet.scad via cabinet_params.py (side D/2=190mm, front W/2=160mm)
+Baffle step: cabinet.scad via cabinet_params.py (side D/2=210mm, front W/2=160mm)
 Waveguide loading: +2.5 dB above control limit
 
 No room gain, no Harman target, no PEQ — just the raw anechoic sum.
@@ -27,7 +27,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import csv
 
-from cabinet_params import baffle_step_db_side, baffle_step_db_front
+from cabinet_params import baffle_step_db_side, baffle_step_db_front, sealed_bass
 
 c_speed = 343.0
 
@@ -91,7 +91,7 @@ def lr2_hp_db(f, fc):
 
 # ============================================================
 #  Baffle step (from cabinet.scad via cabinet_params.py)
-#  Side woofers: a = D/2 = 0.190 m → f_bs = 287 Hz
+#  Side woofers: a = D/2 = 0.210 m → f_bs = 260 Hz
 #  Front mid/tweeter: a = W/2 = 0.160 m → f_bs = 341 Hz
 #  bs_side / bs_front computed after frequency array f is defined below
 # ============================================================
@@ -108,8 +108,8 @@ def wg_loading_db(f, gain_db, f_low=1000, f_high=2000):
 # ============================================================
 #  Woofer model: 2x GRS 12SW-4HE sealed + LT
 # ============================================================
-# Updated with DATS break-in design values (Jul 26): Fs=23.25, Qts=0.46 in 75L -> Fc=41.2, Qtc=0.82
-Fc_w = 41.2; Qtc_w = 0.82; sens_w = 84.5  # per driver, 2 drivers +3 dB
+# Updated with DATS break-in design values (Jul 26): Fs=23.25, Qts=0.46 in the ~93.5 L of cabinet.scad -> Fc ~38.3 Hz, Qtc ~0.76
+Fc_w, Qtc_w = sealed_bass(23.25, 0.46, 80.4); sens_w = 84.5  # per driver, 2 drivers +3 dB
 
 def woofer_response(f):
     s = 1j * f / Fc_w

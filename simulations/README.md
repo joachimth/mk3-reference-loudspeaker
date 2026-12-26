@@ -33,8 +33,8 @@ current design values are captured by the scripts above.
 
 | Script | What it computes | Output |
 |---|---|---|
-| `bass_alignment_maxspl.py` | Sealed alignment table (2 × GRS 12SW-4HE) + excursion-limited max-SPL ceiling + sealed response with a Linkwitz-Transform target (39→28 Hz, Q 0.76→0.707). Includes comparison against the previous 2 × GRS 8SW-4HE-8. | `plots/bass_alignment_maxspl.png` |
-| `bass_volume_compare.py` | Sealed alignment (Qtc / Fc / F3) and group delay for 69–85 L net, highlighting the 75 L target — shows the alignment is robust to box-volume tolerance. | `plots/bass_volume_compare.png` |
+| `bass_alignment_maxspl.py` | Sealed alignment table (2 × GRS 12SW-4HE) + excursion-limited max-SPL ceiling + sealed response with a Linkwitz-Transform target (36.3→28 Hz, Q 0.71→0.707). Includes comparison against the previous 2 × GRS 8SW-4HE-8. | `plots/bass_alignment_maxspl.png` |
+| `bass_volume_compare.py` | Sealed alignment (Qtc / Fc / F3) and group delay for 75–100 L net, highlighting the ~93.5 L of the cabinet — shows the alignment is robust to box-volume tolerance. | `plots/bass_volume_compare.png` |
 | `vertical_lobing.py` | First vertical interference-null angle vs frequency for c-c and crossover options. | `plots/vertical_lobing.png` |
 | `directivity_estimate.py` | Estimated directivity index (DI) of the 15W and the waveguide tweeter across the crossover — quantifies the DI step vs crossover frequency. | `plots/directivity_estimate.png` |
 | `waveguide_profile.py` | Waveguide mouth-to-baffle termination cross-section — shows the sharp-lip diffraction problem and the flush / blended fixes. | `plots/waveguide_termination.png` |
@@ -44,10 +44,10 @@ current design values are captured by the scripts above.
 | `vertical_polar_map.py` | Vertical 2D heat-map vs frequency + comparison of four crossover options + null-depth bar chart. (Earlier candidate parameters.) | `plots/vertical_polar_map.png`, `csv/vertical_polar_map.csv` |
 | `design_versions_comparison.py` | Tabulates the design parameters for reference. | `design_versions.md`, `csv/design_versions.csv` |
 | `baffle_step.py` | Baffle-step diffraction model for the cabinet: SPL correction curve, low-frequency level loss, and the full on-axis response before/after step correction. | `plots/baffle_step.png`, `csv/baffle_step.csv` |
-| `cabinet_params.py` | Parses `cad/cabinet.scad` for cabinet dimensions (W, D, H, wall, round_r, driver positions). Provides `baffle_step_db_side(f)` and `baffle_step_db_front(f)` with correct effective radii: side woofers use D/2 = 190 mm (f_bs = 287 Hz), front mid/tweeter use W/2 = 160 mm (f_bs = 341 Hz). All v9 simulation scripts import from here. CI runs `cabinet_params.py` validation on every push. | — (module, no plot) |
+| `cabinet_params.py` | Parses `cad/cabinet.scad` for cabinet dimensions (W, D, H, wall, round_r, driver positions). Provides `baffle_step_db_side(f)` and `baffle_step_db_front(f)` with correct effective radii: side woofers use D/2 = 210 mm (f_bs = 260 Hz), front mid/tweeter use W/2 = 160 mm (f_bs = 341 Hz). All v9 simulation scripts import from here. CI runs `cabinet_params.py` validation on every push. | — (module, no plot) |
 
-The GRS alignment script reproduces the repo's stated **Qtc ≈ 0.76 / Fc ≈ 39 Hz
-in ~75 L** (12SW), transformed to 28 Hz / 0.707 via Linkwitz Transform. The lobing
+The GRS alignment script reproduces the repo's stated **Qtc ≈ 0.71 / Fc ≈ 36 Hz
+in ~93.5 L** (12SW), transformed to 28 Hz / 0.707 via Linkwitz Transform. The lobing
 script confirms that even c-c 160 mm crossed at 1600 Hz keeps the first vertical
 null near 42° — far outside the listening window.
 

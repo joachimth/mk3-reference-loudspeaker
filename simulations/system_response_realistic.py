@@ -39,6 +39,8 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+import cabinet_params as params
 from scipy.ndimage import uniform_filter1d
 
 c_speed = 343.0
@@ -98,14 +100,13 @@ def lr4_hp_lin(f, fc):
 # ============================================================
 #  Baffle step model (Vanderkooy / Keele)
 # ============================================================
-# Cabinet: 300mm wide, 420mm deep (v9, from cabinet.scad)
-# Mean baffle-edge distance: a = sqrt((150^2 + 185^2)/2) = 168 mm
-a_h = 0.150   # half-width (dominant edge)
-a_d = 0.185   # half-depth
-a_mean = np.sqrt((a_h**2 + a_d**2) / 2.0)  # 0.168 m
-f_bs = c_speed / (2.0 * np.pi * a_mean)  # ~325 Hz
+# Mean baffle-edge distance of the cabinet in cabinet.scad (320 x 420 mm): 187 mm
+a_h = params.W / 2000   # half-width (dominant edge) [m]
+a_d = params.D / 2000   # half-depth [m]
+a_mean = np.sqrt((a_h**2 + a_d**2) / 2.0)  # 0.187 m
+f_bs = c_speed / (2.0 * np.pi * a_mean)  # ~292 Hz
 
-def baffle_step_db(f, a=0.168):
+def baffle_step_db(f, a=a_mean):
     """Vanderkooy single-pole baffle step. Returns dB relative to half-space.
     Low freq: -6 dB (4π radiation). High freq: 0 dB (2π radiation).
     H = (0.5 + j*f/fbs) / (1 + j*f/fbs) — step from 0.5 to 1.0"""
@@ -139,9 +140,9 @@ def wg_loading_db(f, gain_db, f_low=1000, f_high=2000):
 # ============================================================
 #  Woofer model: sealed alignment
 # ============================================================
-# 2x GRS 12SW-4HE in ~75L sealed (bass volume under divider plate)
+# 2x GRS 12SW-4HE in ~93.5 L sealed (bass volume under divider plate)
 # Fs=22, Qts=0.43, Vas=80.4L per driver -> Vas_total=160.8L
-# In 75L: Qtc=0.76, Fc=39.0 Hz
+# In 93.5 L: Qtc=0.71, Fc=36.3 Hz
 # With Linkwitz Transform: Fc=28 Hz, Qtc=0.707
 # Sensitivity 84.5 dB per driver, 2 in push-push = +3 dB = 87.5 dB half-space
 Fc_w = 28.0; Qtc_w = 0.707; sens_w = 84.5  # per driver, 2 drivers ≈ +3 dB (with LT)

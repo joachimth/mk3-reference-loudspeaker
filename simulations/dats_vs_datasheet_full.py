@@ -21,6 +21,8 @@ import os, sys, numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from cabinet_params import BASS_NET_L, MID_NET_L
+
 c_speed = 343.0
 
 # ============================================================
@@ -40,17 +42,17 @@ def sealed_response_db(f, fs, qts, vas_L, vb_L, sens=84.5):
 # ============================================================
 #  Driver configs
 # ============================================================
-# Bass: 2x GRS 12SW-4HE in 65 L shared sealed, 2 drivers = +3 dB
-VB_BASS = 65.0
+# Bass: 2x GRS 12SW-4HE in one sealed box, 2 drivers = +3 dB
+VB_BASS = BASS_NET_L
 SENS_BASS = 84.5 + 3.0  # per driver +3 dB for pair
 
 # Datasheet GRS
-FS_DS, QTS_DS, VAS_DS = 22.0, 0.43, 80.4
+FS_DS, QTS_DS, VAS_DS = 22.0, 0.43, 2 * 80.4  # Vas of the pair in one box
 # DATS GRS (Fs unchanged, Qts 0.51)
 FS_DATS, QTS_DATS = 22.0, 0.51
 
-# Mid: 18W/4424G00 in 13 L sealed
-VB_MID = 13.0
+# Mid: 18W/4424G00 sealed
+VB_MID = MID_NET_L
 SENS_MID = 91.0
 
 # Datasheet 18W
@@ -87,18 +89,18 @@ print("=" * 72)
 print("  FULL SYSTEM: DATS vs Datasheet — Sealed alignment BEFORE DSP")
 print("=" * 72)
 print()
-print("  BASS: 2× GRS 12SW-4HE (65 L shared sealed)")
+print(f"  BASS: 2× GRS 12SW-4HE ({VB_BASS:g} L shared sealed)")
 print(f"  {'':30s} {'Datasheet':>12s} {'DATS 25/7':>12s}")
 print(f"  {'Qts':30s} {QTS_DS:>12.3f} {QTS_DATS:>12.3f}")
-print(f"  {'Qtc (65L)':30s} {qw_ds:>12.3f} {qw_dats:>12.3f}")
+print(f"  {'Qtc':30s} {qw_ds:>12.3f} {qw_dats:>12.3f}")
 print(f"  {'Fc (Hz)':30s} {fw_ds:>12.1f} {fw_dats:>12.1f}")
 print(f"  {'Delta @Fc vs datasheet (dB)':30s} {'0.0':>12s} {w_dats[np.argmin(np.abs(f - fw_ds))] - w_ds[np.argmin(np.abs(f - fw_ds))]:>12.2f}")
 print()
-print("  MID: 18W/4424G00 (13 L sealed)")
+print(f"  MID: 18W/4424G00 ({VB_MID:g} L sealed)")
 print(f"  {'':30s} {'Datasheet':>12s} {'DATS 5h':>12s} {'Settled':>12s}")
 print(f"  {'Fs (Hz)':30s} {FM_DS:>12.1f} {FM_DATS:>12.1f} {FM_SET:>12.1f}")
 print(f"  {'Qts':30s} {QTM_DS:>12.3f} {QTM_DATS:>12.3f} {QTM_SET:>12.3f}")
-print(f"  {'Qtc (13L)':30s} {qm_ds:>12.3f} {qm_dats:>12.3f} {qm_set:>12.3f}")
+print(f"  {'Qtc':30s} {qm_ds:>12.3f} {qm_dats:>12.3f} {qm_set:>12.3f}")
 print(f"  {'Fc (Hz)':30s} {fm_ds:>12.1f} {fm_dats:>12.1f} {fm_set:>12.1f}")
 
 # ============================================================
@@ -125,7 +127,7 @@ ax.axvline(fw_dats, color=colors["dats"], ls=":", lw=1, alpha=0.4)
 ax.axhline(SENS_BASS, color=colors["lt_target"], ls="-.", lw=1.5, alpha=0.7,
            label=f"LT target: Fc=28 Hz, Qtc=0.707 ({SENS_BASS:.0f} dB SPL)")
 ax.set_ylabel("SPL [dB]")
-ax.set_title("2× GRS 12SW-4HE — Sealed in 65 L (before Linkwitz Transform)", fontsize=12, fontweight="bold")
+ax.set_title(f"2× GRS 12SW-4HE — Sealed in {VB_BASS:g} L (before Linkwitz Transform)", fontsize=12, fontweight="bold")
 ax.legend(fontsize=9, loc="lower left")
 ax.grid(True, which="both", alpha=0.25)
 ax.set_ylim(75, 100)
@@ -149,7 +151,7 @@ ax.axvline(fm_set, color=colors["settled"], ls=":", lw=1, alpha=0.4)
 ax.axvspan(150, 260, alpha=0.06, color=colors["lt_target"], label="200 Hz BW4 crossover region")
 ax.set_ylabel("SPL [dB]")
 ax.set_xlabel("Frequency [Hz]")
-ax.set_title("ScanSpeak 18W/4424G00 — Sealed in 13 L (before crossover HP)", fontsize=12, fontweight="bold")
+ax.set_title(f"ScanSpeak 18W/4424G00 — Sealed in {VB_MID:g} L (before crossover HP)", fontsize=12, fontweight="bold")
 ax.legend(fontsize=9, loc="lower left")
 ax.grid(True, which="both", alpha=0.25)
 ax.set_ylim(65, 100)
@@ -171,14 +173,14 @@ print("=" * 72)
 print("KEY TAKEAWAY")
 print("=" * 72)
 print()
-print("Bass: DATS Qts=0.51 giver +0.7 dB @Fc vs datasheet Qts=0.43.")
+print(f"Bass: DATS Qts=0.51 giver +{20 * np.log10(qw_dats / qw_ds):.1f} dB @Fc vs datasheet Qts=0.43.")
 print("      LT'en retter begge til Fc=28 Hz / Qtc=0.707 — intet problem.")
 print()
-print("Mid:  DATS 5h Fc=101 Hz vs datasheet Fc=77 Hz — 24 Hz højere.")
-print("      Ved 200 Hz BW4 crossover: forskellen er <0.3 dB.")
+print(f"Mid:  DATS 5h Fc={fm_dats:.0f} Hz vs datasheet Fc={fm_ds:.0f} Hz — {fm_dats - fm_ds:.0f} Hz højere.")
+print(f"      Ved 200 Hz BW4 crossover er forskellen {abs(np.interp(200, f, m_dats) - np.interp(200, f, m_ds)):.1f} dB.")
 print("      Mid-kammeret kan sagtens håndtere det uden ændringer.")
 print()
-print("Settled mid (estimeret Fs 57, Qts 0.50): Fc=87 Hz.")
+print(f"Settled mid (estimeret Fs 57, Qts 0.50): Fc={fm_set:.0f} Hz.")
 print("      ALLE tre scenarier er uproblematiske ved 200 Hz BW4.")
 print("      Kabinetdesignet er robust.")
 print("=" * 72)

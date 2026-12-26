@@ -9,8 +9,8 @@
 | Item | Value |
 |---|---|
 | **Design** | Active DSP 3-way, sealed, push-push woofers |
-| **Cabinet** | W300 × D420 × H1180 mm, 22 mm birch plywood (locked Jul 8) |
-| **Bass volume** | ~65 L (under divider plate) |
+| **Cabinet** | W320 × D420 × H1180 mm, 22 mm birch plywood (DD-019) |
+| **Bass volume** | ~93.5 L (under divider plate) |
 | **Front roundovers** | R19 mm vertical edges |
 
 ---
@@ -34,7 +34,7 @@
 
 ### Why 1100 Hz
 - SB26STAC Fs is 750 Hz — 350 Hz margin, no distortion gate needed.
-- 1100 Hz is below the broadside null for ~150 mm c-c spacing (1147 Hz).
+- 1100 Hz is close to the broadside null for 165 mm c-c spacing (~1040 Hz).
 - Optimisation sweep scored 8.1/10 at this point.
 
 ### Wiring
@@ -49,19 +49,18 @@
 
 | Dimension | Value | Verified? |
 |---|---|---|
-| Mid/tweeter c-c spacing | **~150-160 mm** (realistic target; 140 mm ideal if D-flange waveguide) | [ ] |
+| Mid/tweeter c-c spacing | **165 mm** (DD-016) | [ ] |
 | Tweeter waveguide throat | **32 mm** (caliper-verified Jul 25) | [x] |
 | Waveguide mouth | **~293 mm** | [ ] |
 | Waveguide BCD | **88.5 mm** (4-hole, Ø4.0 + Ø8.0 CBSK) | [x] |
-| 18W cutout | Ø144.3 mm | [ ] |
-| 12SW cutout | Ø284 mm | [ ] |
-| Cabinet internal width | 256 mm (300 - 2×22 mm walls) | [ ] |
-| Opposed woofer magnet clearance | ~4 mm @ 256 mm internal width | [ ] ⚠️ |
+| 18W cutout | Ø145.3 mm (Ø144.3 + 1) | [ ] |
+| 12SW cutout | Ø282 mm, bolt circle Ø295 mm | [ ] |
+| Cabinet internal width | 276 mm (320 - 2×22 mm walls) | [ ] |
+| Opposed woofer magnet clearance | ~24 mm @ 276 mm internal width | [ ] ⚠️ |
 
 > ⚠️ **Verify 12SW magnet clearance with physical driver before cutting panels.**
-> Coupling block: h=20 mm, r=55 mm. Basket profile must be checked against a real
-> 12SW. The 300 mm cabinet width (256 mm internal) was chosen to provide adequate
-> opposed-magnet clearance.
+> Coupling block: 24 mm long, Ø110 mm. Measure the depth on a real 12SW first and
+> leave the vents in the magnets free.
 
 ---
 
@@ -71,12 +70,12 @@
 Input → Subsonic HP 18 Hz BW2 → Linkwitz Transform → Crossover → Output
 ```
 
-### Linkwitz Transform (12SW in ~65 L sealed)
+### Linkwitz Transform (12SW in ~93.5 L sealed)
 
 | Parameter | Before LT | After LT |
 |---|---|---|
-| Fc | ~42 Hz (DATS: Fs=23.3, Qts=0.46) | 28 Hz |
-| Qtc | ~0.88 (DATS-measured) | 0.707 |
+| Fc | ~36 Hz (datasheet), ~38 Hz (DATS: Fs=23.3, Qts=0.46) | 28 Hz |
+| Qtc | ~0.71 (datasheet), ~0.76 (DATS) | 0.707 |
 
 ### Delays
 
@@ -102,11 +101,11 @@ Not known. Start at 0 ms on every output; the earlier estimates contradicted eac
 
 ## Cabinet Construction Notes
 
-- **12SW cutout:** 284 mm — significantly larger than the old 8SW (185 mm)
-- **Bracing:** new angle divider plate (12°) in cad/ — reduces internal reflections
-- **Vertical braces** added to all panels in cad/
-- **Ideal panel material:** 24 mm plywood (18 mm minimum + 3 mm laminate)
-- **Internal volume:** target ~75 L under divider plate after deducting braces
+- **12SW cutout:** 282 mm — significantly larger than the old 8SW (185 mm)
+- **Bracing:** new angle divider plate (19°) in cad/ — reduces internal reflections
+- **Bracing:** three ring shelves (160, 330, 730 mm) and two brace bars (520 mm)
+- **Panel material:** 22 mm birch plywood
+- **Internal volume:** ~93.5 L net under the divider plate, calculated
 
 ---
 
@@ -136,4 +135,4 @@ Not known. Start at 0 ms on every output; the earlier estimates contradicted eac
 
 ---
 
-*Last updated: July 26, 2026 — v9 (18W/4424G00 midrange, 200 Hz BW4 crossover, W300 D420 cabinet, DATS-measured drivers).*
+*Last updated: December 26, 2026 — v9 (18W/4424G00 midrange, 200 Hz BW4 crossover, W320 D420 cabinet, DATS-measured drivers).*

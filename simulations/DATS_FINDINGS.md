@@ -6,27 +6,30 @@
 
 ## Resultater
 
-### Bass: 2× GRS 12SW-4HE (65 L sealed)
+Regnet for kabinettet på 320 × 420 × 1180 mm (DD-019). Tidligere udgaver regnede
+med 65 L og 13 L, som ikke passer til noget af kabinetterne.
 
-| Parameter | Datasheet | DATS Jul 25 | Forskel |
+### Bas: 2× GRS 12SW-4HE (~93,5 L lukket)
+
+| Parameter | Datablad | DATS 25. juli | Forskel |
 |---|---|---|---|
 | Qts | 0.43 | **0.51** | +19% |
-| Qtc (i 65 L) | 0.80 | **0.95** | Højere |
-| Fc | 41.0 Hz | 41.0 Hz | Ingen |
-| LT boost | 41→28 Hz, Q 0.80→0.71 | 41→28 Hz, Q 0.95→0.71 | Kraftigere EQ |
+| Qtc (i ~93,5 L) | 0.71 | **0.84** | Højere |
+| Fc | 36.3 Hz | 36.3 Hz | Ingen |
+| Linkwitz Transform | 36.3→28 Hz, Q 0.71→0.707 | 36.3→28 Hz, Q 0.84→0.707 | Mål kassen først |
 
-**Konklusion:** Den højere Qts (0.51 vs 0.43) giver en Qtc på 0.95 i stedet for 0.80. Det betyder en smallere, mere peaker respons før EQ — ca. 1-2 dB mere udstråling omkring Fc. Linkwitz Transform kan stadig rette det til 28 Hz/Q 0.707, men kræver lidt mere EQ-boost. **Acceptabelt — kabinettet behøver ikke ændres.**
+**Konklusion:** Den højere Qts (0,51 mod 0,43) giver en Qtc på ca. 0,84 i stedet for 0,71, altså lidt mere niveau omkring Fc før EQ. Linkwitz Transform kan stadig rette det til 28 Hz / Q 0,707, men filen skal skrives igen med de målte tal. **Kabinettet behøver ikke ændres.**
 
-### Mid: 18W/4424G00 (13 L sealed)
+### Mellemtone: 18W/4424G00 (~11 L lukket)
 
-| Parameter | Datasheet | DATS 5h BI | Forskel |
+| Parameter | Datablad | DATS efter 5 timer | Forskel |
 |---|---|---|---|
 | Fs | 49.0 Hz | **64.5 Hz** | +32% |
 | Qts | 0.38 | **0.58** | +53% |
-| Qtc | 0.60 | **0.91** | Kraftig |
-| Fc | 76.9 Hz | **101.2 Hz** | +24 Hz |
+| Qtc | 0.63 | **0.96** | Højere |
+| Fc | 80.9 Hz | **106.5 Hz** | +26 Hz |
 
-**Konklusion:** Mid'en er stadig i break-in. Fc på 101 Hz vs forventet 77 Hz betyder mindre low-end headroom i mid chamber — men da krydset er 200 Hz BW4, er det **stadig fint**. ScanSpeak-spec (Fs=49, Qts=0.38) forventes at nærme sig efter 15-20h break-in. Følg op med re-måling ved 15h og 20h.
+**Konklusion:** Enheden var ikke spillet til. Fc på ca. 107 Hz mod ventet 81 Hz er stadig **under delefrekvensen på 200 Hz**. Mål igen efter 15 og 20 timer.
 
 ## Anbefaling
 

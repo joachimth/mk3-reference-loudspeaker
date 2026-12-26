@@ -70,16 +70,16 @@ system response with a room acoustics model and DSP correction simulation.
 - Uses optimized DSP gains (woofer 0 dB (unity), mid −4.0 dB, tweeter −9.0 dB)
 - Optimized for in-room response vs Harman target curve
 - Simulates ~10 PEQ bands at 1/3 octave resolution
-- DSP correction range: ±1.3 dB (smoothed, 1/3 octave)
+- DSP correction range: ±1.4 dB (smoothed, 1/3 octave)
 - Residual deviation from target: ±0.3 dB (500 Hz – 10 kHz)
 
 ### Results
 
 | Stage | Ripple 200–15k | Ripple 500–10k | @100 Hz | @500 Hz | @2 kHz | @10 kHz |
 |---|---|---|---|---|---|---|
-| Anechoic (pre-DSP) | 3.4 dB | 2.8 dB | 82.9 | 86.9 | 84.5 | 85.1 |
-| In-room | 4.3 dB | 3.7 dB | 88.6 | 86.9 | 84.5 | 83.6 |
-| Level-corrected | 4.3 dB | 3.7 dB | 1.7 | 0.0 | −2.3 | −3.3 |
+| Anechoic (pre-DSP) | 3.7 dB | 2.8 dB | 83.4 | 86.8 | 84.5 | 85.1 |
+| In-room | 4.5 dB | 3.7 dB | 89.0 | 86.8 | 84.5 | 83.6 |
+| Level-corrected | 4.5 dB | 3.7 dB | 2.2 | 0.0 | −2.3 | −3.2 |
 | Post-DSP | 4.8 dB | 3.5 dB | 1.7 | 0.1 | −1.0 | −3.3 |
 
 Post-DSP deviation from Harman target: ±0.3 dB (500 Hz – 10 kHz).
@@ -91,11 +91,11 @@ A second target curve (BBC-style) was optimized with its own gain set:
 
 | Target | Woofer | Mid | Tweeter | W-M | M-T | Pre-EQ RMS | Post-DSP residual |
 |---|---|---|---|---|---|---|---|
-| Harman | 0.0 dB | −4.0 dB | −9.0 dB | 5.5 dB | 5.0 dB | 0.89 dB | ±0.3 dB |
-| BBC-style | 0.0 dB | −3.0 dB | −8.0 dB | 4.5 dB | 5.0 dB | 0.88 dB | ±0.3 dB |
+| Harman | 0.0 dB | −4.0 dB | −9.0 dB | 4.0 dB | 5.0 dB | 0.62 dB | ±0.3 dB |
+| BBC-style | 0.0 dB | −3.0 dB | −8.0 dB | 3.0 dB | 5.0 dB | 0.61 dB | ±0.3 dB |
 
 BBC target: −2 dB presence dip at 2 kHz, +2 dB bass shelf below 120 Hz,
-−0.8 dB/octave HF tilt above 3 kHz. Both targets achievable with ±2.0 dB
+−0.8 dB/octave HF tilt above 3 kHz. Both targets achievable with ±1.6 dB
 DSP correction. M-T spread is 5.0 dB for both; only W-M differs (BBC
 needs 1 dB less due to the presence dip lowering the mid region).
 
@@ -106,18 +106,18 @@ needs 1 dB less due to the presence dip lowering the mid region).
 ## Current assumption
 
 - 2 x GRS 12SW-4HE
-- Sealed cabinet, ~75 L net (volume under divider plate)
+- Sealed cabinet, ~93.5 L net (volume under the divider plate, DD-019)
 - Fs 22 Hz
 - Vas 80.4 L per driver (160.8 L combined)
 - Qts 0.43
-- Xmax 12.5 mm (Klippel verified), Sd 504 cm²
+- Xmax 12.5 mm (manufacturer's figure), Sd 504 cm²
 
 ## Current estimate
 
-- Sealed Fc ~39 Hz, Qtc ~0.76
-- Linkwitz Transform target: Fc 39.0 → 28 Hz, Qtc 0.76 → 0.707
+- Sealed Fc ~36 Hz, Qtc ~0.71
+- Linkwitz Transform target: Fc 36.3 → 28 Hz, Qtc 0.71 → 0.707
 - Max SPL @ 30 Hz: +16 dB over the previous 8SW design
-- Displacement: 12.6 cm³ (was 2.0 cm³ with the 8SW)
+- Displacement: ~1260 cm³ one way for the pair (2 × 504 cm² × 12.5 mm)
 
 ## Interpretation
 
@@ -140,7 +140,8 @@ Variants explored:
 
 ## Current conclusion
 
-320 mm front width with R19 vertical front roundovers is the current v9 cabinet (see `cad/cabinet.scad`). The width was increased from 300 mm to fit two opposed 136 mm-deep 12SW-4HE woofers (276 mm internal width required).
+320 mm front width with R19 vertical front roundovers is the current v9 cabinet (see `cad/cabinet.scad`). The two opposed 12SW-4HE woofers are 148 mm deep behind the flange (manufacturer's drawing) and reach 126 mm past the inside of each 22 mm side panel. That leaves ~24 mm between the magnets at 276 mm inside; at 300 mm outside only ~4 mm was left
+([DD-019](DESIGN_DECISIONS.md)).
 
 ---
 
@@ -160,7 +161,7 @@ The strongest improvement comes from:
 - Shorter c-c spacing
 - Smooth baffle/waveguide integration
 
-The custom SB26STAC waveguide with approx. 1100 Hz LR4 and 140 mm c-c is the current best simplified candidate.
+The custom SB26STAC waveguide with approx. 1100 Hz LR4 and 165 mm c-c (DD-016) is the current best simplified candidate.
 
 ---
 

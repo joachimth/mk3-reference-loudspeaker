@@ -29,7 +29,10 @@ A new release is made automatically each time the design files, the simulations 
 
 The [release page](https://github.com/joachimth/mk3-reference-loudspeaker/releases/latest) also has a drawing per panel, the other OpenSCAD models and the driver data. STL files are not attached to the releases; they are in [cad/exports/](https://github.com/joachimth/mk3-reference-loudspeaker/tree/main/cad/exports).
 
-**DSP files: use `cad-r37` or newer.** The XML files of earlier releases had no high-pass on the tweeter and must not be loaded.
+**Use a release newer than `cad-r38`, for wood and for DSP.**
+
+- Drawings up to `cad-r38` are for a cabinet 300 mm wide and place the woofer screws outside the woofer's frame. Do not cut from them.
+- DSP files in `cad-r37` and `cad-r38` start from a bass box that fits no version of the cabinet. The XML files before `cad-r37` had no high-pass on the tweeter and must not be loaded.
 
 ---
 
@@ -40,15 +43,15 @@ The [release page](https://github.com/joachimth/mk3-reference-loudspeaker/releas
 | Woofers | 2 × GRS 12SW-4HE (push-push, side-mounted) |
 | Midrange | ScanSpeak 18W/4424G00 (top of baffle, `cad/midrange.scad`) |
 | Tweeter | SB Acoustics SB26STAC-C000-4 in custom waveguide (below the midrange) |
-| Cabinet | 300 × 420 × 1180 mm, 22 mm birch plywood |
+| Cabinet | 320 × 420 × 1180 mm outside, 22 mm birch plywood (DD-019) |
 | Front edges | R19 vertical roundovers |
-| Bass volume | ~65 L net sealed (below divider plate, DD-016) |
-| Mid chamber | ~13 L net sealed (top section; datasheet rec. 13 L) |
+| Bass volume | ~93.5 L net sealed (below the divider plate, DD-016, DD-019) |
+| Mid chamber | ~11 L net sealed (top section; datasheet rec. 13 L) |
 | Bass / mid crossover | 200 Hz BW4 |
 | Mid / tweeter crossover | 1100 Hz LR4 |
 | Mid / tweeter c-c | 164 mm (physical minimum; verify from physical parts) |
 | DSP gains | Woofer 0 dB (unity), Mid -4.0 dB, Tweeter -9.0 dB |
-| Bass alignment | Fc ~41 Hz sealed (→28 Hz, Q 0.707 via Linkwitz Transform) |
+| Bass alignment | Fc ~36 Hz, Qtc ~0.71 sealed (→28 Hz, Q 0.707 via Linkwitz Transform) |
 | DSP | miniDSP 4×10 HD, or one older miniDSP 2×4 per loudspeaker |
 | System type | Active, DSP-controlled |
 
@@ -91,7 +94,6 @@ These are simplified estimates, not measurements. The system response plots star
 | `system_response_realistic.py`, `crossover_optimization.py`, `spinorama_estimate.py`, `polar_response.py` | Bass/mid crossover at 150 Hz, not 200 Hz |
 | `spinorama_estimate.py`, `polar_response.py` | The earlier 8" woofers, not the 12SW-4HE |
 | `crossover_optimization.py`, `tweeter_comparison.py`, `vertical_polar_map.py` | 150 mm between midrange and tweeter, not 164 mm |
-| `bass_alignment_maxspl.py`, `bass_volume_compare.py` | 69–85 L bass volume, not the ~65 L of the current cabinet |
 
 ### Anechoic per-driver crossover sum
 
@@ -107,10 +109,10 @@ Individual driver curves with DSP level adjustments and coherent sum through LR4
 
 | Metric | Value |
 |---|---|
-| Midband ripple (500-10k) | 2.7 dB |
+| Midband ripple (500-10k) | 2.8 dB |
 | Sum @ 500 Hz | 0 dB (reference) |
-| Sum @ 2 kHz | −2.2 dB |
-| Sum @ 10 kHz | −1.6 dB |
+| Sum @ 2 kHz | −2.3 dB |
+| Sum @ 10 kHz | −1.7 dB |
 
 **Script:** [system_response_anechoic.py](simulations/system_response_anechoic.py)
 
@@ -130,12 +132,12 @@ Four-stage progression from anechoic to post-DSP, modeling an average living roo
 
 | Stage | Ripple 500-10k | @100 Hz | @500 Hz | @10 kHz |
 |---|---|---|---|---|
-| Anechoic (pre-DSP) | 2.7 dB | 83.5 | 86.7 | 85.1 |
-| In-room | 3.6 dB | 89.2 | 86.7 | 83.6 |
-| Level-corrected | 3.6 dB | 2.5 | 0.0 | −3.1 |
+| Anechoic (pre-DSP) | 2.8 dB | 83.4 | 86.8 | 85.1 |
+| In-room | 3.7 dB | 89.0 | 86.8 | 83.6 |
+| Level-corrected | 3.7 dB | 2.2 | 0.0 | −3.2 |
 | Post-DSP | 3.5 dB* | 1.7 | 0.1 | −3.3 |
 
-*Post-DSP ripple includes intentional Harman bass shelf + HF tilt. Residual deviation from target: ±0.3 dB (500-10k). DSP correction range: ±1.5 dB. The first two rows are levels in dB, the last two are relative to 500 Hz.
+*Post-DSP ripple includes intentional Harman bass shelf + HF tilt. Residual deviation from target: ±0.3 dB (500-10k). DSP correction range: ±1.4 dB. The first two rows are levels in dB, the last two are relative to 500 Hz.
 
 **Script:** [system_response_inroom.py](simulations/system_response_inroom.py)
 
@@ -147,9 +149,9 @@ Three-stage progression showing why gain correction is needed and what it achiev
 
 | Stage | @100 Hz | @2 kHz | @10 kHz | RMS deviation |
 |---|---|---|---|---|
-| All gains = 0 dB | −1.5 | +2.2 | +1.9 | 3.64 dB |
-| Optimized (W0/M−4/T−9) | +2.3 | −2.1 | −3.1 | 0.63 dB |
-| Post-DSP (±1.5 dB PEQ) | +1.7 | −1.0 | −3.3 | 0.06 dB |
+| All gains = 0 dB | −1.6 | +2.1 | +1.8 | 3.58 dB |
+| Optimized (W0/M−4/T−9) | +2.1 | −2.3 | −3.2 | 0.62 dB |
+| Post-DSP (±1.4 dB PEQ) | +1.7 | −1.0 | −3.3 | 0.06 dB |
 
 Driver sensitivities explain the needed pads: woofer pair 87.5 dB, mid 92.0 dB (+4.5 dB), tweeter+WG 93.5 dB (+6.0 dB). The extra tweeter pad beyond sensitivity matching (−9 vs −6) accounts for the Harman HF tilt target.
 
@@ -168,7 +170,7 @@ Two in-room target philosophies with their optimal per-driver gains:
 | **Harman** | 0.0 dB | −4.0 dB | −9.0 dB | 4.0 dB | 5.0 dB | Flat, modern, slightly bright |
 | **BBC-style** | 0.0 dB | −3.0 dB | −8.0 dB | 3.0 dB | 5.0 dB | Warm, vocal-forward, less fatiguing |
 
-Both share M-T = 5.0 dB spread. BBC needs 1 dB less woofer-to-mid because the −2 dB presence dip at 2 kHz naturally lowers the mid in the critical vocal region. Post-DSP residual: ±0.3 dB for both. DSP correction: ±1.5 dB for both.
+Both share M-T = 5.0 dB spread. BBC needs 1 dB less woofer-to-mid because the −2 dB presence dip at 2 kHz naturally lowers the mid in the critical vocal region. Post-DSP residual: ±0.3 dB for both. DSP correction: ±1.4 dB (Harman) and ±1.6 dB (BBC).
 
 **Harman target:** +3.5 dB bass shelf below 100 Hz, −1 dB/octave HF tilt above 1 kHz (Olive et al. research).
 **BBC target:** −2 dB presence dip at 2 kHz, +2 dB bass shelf below 120 Hz, −0.8 dB/octave HF tilt above 3 kHz (LS3/5a school).
@@ -181,8 +183,8 @@ Both share M-T = 5.0 dB spread. BBC needs 1 dB less woofer-to-mid because the �
 
 | Metric | Value |
 |---|---|
-| Midband ripple (500-10k) | 4.2 dB |
-| DSP correction needed (midband) | ±4.0 dB |
+| Midband ripple (500-10k) | 4.1 dB |
+| DSP correction needed (midband) | ±3.8 dB |
 | Sum @ 1100 Hz (crossover) | 89.9 dB |
 
 **Script:** [system_response_realistic.py](simulations/system_response_realistic.py)
@@ -260,10 +262,10 @@ Baffle step is modeled with separate effective radii for side-mounted woofers vs
 | Driver | Mount | Baffle dimension | Effective radius | f_bs |
 |---|---|---|---|---|
 | 2× GRS 12SW-4HE | Side panel | D = 420 mm | 210 mm | 260 Hz |
-| 18W/4424G00 | Front baffle | W = 300 mm | 150 mm | 364 Hz |
-| SB26STAC-C000-4 | Front baffle | W = 300 mm | 150 mm | 364 Hz |
+| 18W/4424G00 | Front baffle | W = 320 mm | 160 mm | 341 Hz |
+| SB26STAC-C000-4 | Front baffle | W = 320 mm | 160 mm | 341 Hz |
 
-`cabinet_params.py` reads the dimensions out of `cad/cabinet.scad`, and CI runs it when the simulations are built. The plot above is drawn by `baffle_step.py`, which uses a mean edge distance of 168 mm and so puts the step of the front baffle at 324 Hz.
+`cabinet_params.py` reads the dimensions out of `cad/cabinet.scad`, and CI runs it when the simulations are built. The plot above is drawn by `baffle_step.py`, which uses a mean edge distance of 187 mm and so puts the step of the front baffle at 292 Hz.
 
 **Scripts:** [baffle_step.py](simulations/baffle_step.py), [cabinet_params.py](simulations/cabinet_params.py)
 
@@ -278,7 +280,7 @@ Baffle step is modeled with separate effective radii for side-mounted woofers vs
 | Script | What it computes | Output |
 |---|---|---|
 | `bass_alignment_maxspl.py` | Sealed alignment + excursion-limited max-SPL + Linkwitz Transform | `bass_alignment_maxspl.png` |
-| `bass_volume_compare.py` | Sealed alignment sensitivity to box volume (69-85 L) | `bass_volume_compare.png` |
+| `bass_volume_compare.py` | Sealed alignment sensitivity to box volume (75-100 L) | `bass_volume_compare.png` |
 | `baffle_step.py` | Baffle step diffraction model (standalone visualization) | `baffle_step.png` |
 | `cabinet_params.py` | Parses cabinet.scad for dimensions; provides side/front baffle step functions | — (module) |
 | `waveguide_profile.py` | Waveguide mouth-to-baffle termination cross-section | `waveguide_termination.png` |
@@ -346,9 +348,9 @@ Renders auto-generated by CI on every CAD change. See [cad/README.md](cad/README
 
 Dimensioned 2D drawings auto-generated from `cabinet.scad` + driver SCAD files. Updated by CI on every push.
 
-**[→ Open interactive drawing viewer](assets/drawings/index.html)** — all 12 drawings with navigation, per-drawing download, and combined PDF.
+**[→ Open interactive drawing viewer](assets/drawings/index.html)** — all 13 drawings with navigation, per-drawing download, and combined PDF.
 
-**[→ Download all drawings (PDF, 13 pages)](assets/drawings/mk3-cabinet-drawings.pdf)**
+**[→ Download all drawings (PDF, 14 pages)](assets/drawings/mk3-cabinet-drawings.pdf)**
 
 Overview drawings:
 
@@ -357,7 +359,7 @@ Overview drawings:
 | Assembly dims | [SVG](assets/drawings/assembly_dims.svg) | [PDF](assets/drawings/assembly_dims.pdf) | Front + side elevation, driver heights, internal dims |
 | Cut list | [SVG](assets/drawings/cut_list.svg) | [PDF](assets/drawings/cut_list.pdf) | All panels with dimensions, quantities, notes |
 | Front baffle | [SVG](assets/drawings/front_baffle.svg) | [PDF](assets/drawings/front_baffle.pdf) | Midrange + waveguide cutouts, rebates, pilot holes |
-| Side panel | [SVG](assets/drawings/side_panel.svg) | [PDF](assets/drawings/side_panel.pdf) | Woofer cutout, 8 pilot holes on BCD, shelf positions |
+| Side panel | [SVG](assets/drawings/side_panel.svg) | [PDF](assets/drawings/side_panel.pdf) | Woofer cutout, 8 pilot holes on the 295 mm bolt circle, shelf positions |
 
 Per-panel cut drawings:
 
@@ -371,6 +373,7 @@ Per-panel cut drawings:
 | Bottom panel | [SVG](assets/drawings/panel_bottom.svg) | [PDF](assets/drawings/panel_bottom.pdf) |
 | Divider plate | [SVG](assets/drawings/panel_divider.svg) | [PDF](assets/drawings/panel_divider.pdf) |
 | Shelf brace ×3 | [SVG](assets/drawings/panel_shelf_brace.svg) | [PDF](assets/drawings/panel_shelf_brace.pdf) |
+| Woofer brace bar ×2 | [SVG](assets/drawings/panel_woofer_brace.svg) | [PDF](assets/drawings/panel_woofer_brace.pdf) |
 
 Alternative material cut plan:
 
@@ -380,22 +383,7 @@ Alternative material cut plan:
 
 Generator: `scripts/generate_drawings.py` (parses SCAD source files, no hardcoded dimensions).
 
-### Cabinet v2 (baffel_insert variant)
-
-Alternative cabinet design with a 3D-printed baffel insert. Same enclosure,
-bracing, and woofer placement, but the front baffle has a single pocket for
-a precision-printed insert instead of individual driver cutouts in plywood.
-The insert provides flush rebate for the midrange, pocket + elliptical hole
-for the waveguide, and precise screw patterns.
-
-| | | |
-|:---:|:---:|:---:|
-| ![Front](assets/renders/cabinet_v2_front.png) | ![Iso](assets/renders/cabinet_v2_iso.png) | ![Cutaway](assets/renders/cabinet_v2_cutaway.png) |
-| Front (with insert + drivers) | Isometric | Half-section cutaway |
-
-**CAD:** `cad/cabinet_v2.scad` | **STL:** `cad/exports/cabinet_v2.stl` | **Insert:** `cad/baffel_insert_1.scad`
-
-#### Baffel insert (3D-print)
+### Baffel insert (3D-print)
 
 | | | |
 |:---:|:---:|:---:|
@@ -404,7 +392,9 @@ for the waveguide, and precise screw patterns.
 | ![Fit rear](assets/renders/baffel_insert_fit_rear.png) | ![Section](assets/renders/baffel_insert_section.png) | |
 | Fitted rear view | Half-section | |
 
-The insert is 285 x 420 x 15 mm with backside ribbing for stiffness. Print
+**The insert does not fit the current cabinet.** It is 285 × 380 × 15 mm, and the front has only 282 mm of flat width between its roundovers. It is kept as an idea; the drivers go straight into the plywood front.
+
+It has backside ribbing for stiffness. Print
 flat (backside down). `vis="fit"` shows the insert with the 18W/4424G00
 midrange and SB26STAC tweeter in place for visual verification.
 
@@ -449,7 +439,7 @@ MiniDSP 4×10 HD, or one older MiniDSP 2×4 per loudspeaker. Filter files for bo
 
 | Driver path | Filters |
 |---|---|
-| Woofer (×2) | Subsonic HP 18 Hz BW2, Linkwitz Transform (41→28 Hz, Q 0.80→0.707; calculated for ~65 L, replace with the measured box), LP 200 Hz BW4, gain 0 dB |
+| Woofer (×2) | Subsonic HP 18 Hz BW2, Linkwitz Transform (36.3→28 Hz, Q 0.71→0.707; calculated for ~93.5 L, replace with the measured box), LP 200 Hz BW4, gain 0 dB |
 | Midrange | HP 200 Hz BW4, LP 1100 Hz LR4, gain -4.0 dB |
 | Tweeter | HP 1100 Hz LR4, gain -9.0 dB |
 
@@ -505,7 +495,7 @@ The full design bible lives in the `docs/` folder:
 
 | Driver | Datasheet | Extracted data |
 |---|---|---|
-| GRS 12SW-4HE (woofer) | [PDF](assets/datasheets/GRS-12SW-4HE.pdf) | [Full reference](assets/datasheets/GRS-12SW-4HE.md) — Fs 22 Hz, Qts 0.43, Vas 80.4 L, Xmax 12.5 mm (Klippel), Sd 504 cm², Bl 16.2 Tm, 250 W, 84.5 dB |
+| GRS 12SW-4HE (woofer) | [PDF](assets/datasheets/GRS-12SW-4HE.pdf) | [Full reference](assets/datasheets/GRS-12SW-4HE.md) — Fs 22 Hz, Qts 0.43, Vas 80.4 L, Xmax 12.5 mm, Sd 504 cm², Bl 16.2 Tm, 250 W, 84.5 dB |
 | GRS 8SW-4HE-8 (woofer, historical — superseded) | [PDF](assets/datasheets/GRS-8SW-4HE-8-spec-sheet.pdf) | [freq response](assets/datasheets/GRS-8SW-4HE-8_freq_response.csv), [impedance](assets/datasheets/GRS-8SW-4HE-8_impedance.csv), [T/S params](assets/datasheets/GRS-8SW-4HE-8_params.csv) |
 | ScanSpeak 18W/4424G00 (mid) | [PDF](assets/datasheets/18W-4424G00.pdf) | [Full reference](assets/datasheets/18W-4424G00.md) — Fs 49 Hz, Qts 0.38, Vas 24.1 L, Sd 137 cm², 91 dB; parametric model `cad/midrange.scad` |
 | ScanSpeak 15W/4434G00 (mid, historical — superseded in v9) | [PDF](assets/datasheets/15W-4434G00.pdf) | [freq response](assets/datasheets/15W-4434G00_freq_response.csv), [impedance](assets/datasheets/15W-4434G00_impedance.csv), [T/S params](assets/datasheets/15W-4434G00_params.csv) |

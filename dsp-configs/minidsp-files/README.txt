@@ -18,10 +18,10 @@ The format is from miniDSP's manuals. The levels are from simulation.
 
 3. TYPE IN PER OUTPUT
                file              gain        delay   polarity
-   Woofers     woofer-...txt     -3.5 dB     0 ms    normal
-   Midrange    mid-...txt        -7.5 dB     0 ms    normal
-   Tweeter     tweeter-...txt   -12.5 dB     0 ms    normal
-   The design's levels are 0 / -4 / -9 dB. All three are turned 3.5 dB further
+   Woofers     woofer-...txt     -2.5 dB     0 ms    normal
+   Midrange    mid-...txt        -6.5 dB     0 ms    normal
+   Tweeter     tweeter-...txt   -11.5 dB     0 ms    normal
+   The design's levels are 0 / -4 / -9 dB. All three are turned 2.5 dB further
    down, because the Linkwitz transform lifts the deep bass by nearly that much.
    Delays are NOT known. They are measured on the finished loudspeaker.
 
@@ -35,7 +35,7 @@ The format is from miniDSP's manuals. The levels are from simulation.
    Then put a capacitor in series with the tweeter for the first tests.
 
 FILTERS
-   Woofers     high-pass 18 Hz BW2; Linkwitz transform 41 Hz, Q 0.8
+   Woofers     high-pass 18 Hz BW2; Linkwitz transform 36.3 Hz, Q 0.71
                to 28 Hz, Q 0.707; low-pass 200 Hz BW4
    Midrange    high-pass 200 Hz BW4; low-pass 1100 Hz LR4
    Tweeter     high-pass 1100 Hz LR4

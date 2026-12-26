@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="319" viewBox="0 0 520 319">
+<style>.panel { fill: #f5f0e0; stroke: #333; stroke-width: 1.5; }
+.cutout { fill: none; stroke: #c0392b; stroke-width: 1.2; stroke-dasharray: 6,3; }
+.rebate { fill: #faebe0; stroke: #e67e22; stroke-width: 1.0; stroke-dasharray: 4,2; }
+.pilot { fill: #333; }
+.dim-line { stroke: #2980b9; stroke-width: 0.8; fill: none; }
+.dim-text { fill: #2980b9; font-family: sans-serif; font-size: 11px; text-anchor: middle; }
+.dim-text-v { fill: #2980b9; font-family: sans-serif; font-size: 11px; text-anchor: middle; }
+.label { fill: #333; font-family: sans-serif; font-size: 12px; text-anchor: middle; font-weight: bold; }
+.label-sm { fill: #555; font-family: sans-serif; font-size: 10px; text-anchor: middle; }
+.label-driver { fill: #c0392b; font-family: sans-serif; font-size: 11px; text-anchor: middle; font-weight: bold; }
+.title-text { fill: #222; font-family: sans-serif; font-size: 16px; font-weight: bold; }
+.subtitle { fill: #555; font-family: sans-serif; font-size: 10px; }
+.note { fill: #555; font-family: sans-serif; font-size: 10px; }
+.arrow { stroke: #2980b9; stroke-width: 0.8; fill: #2980b9; }
+.center-line { stroke: #888; stroke-width: 0.5; stroke-dasharray: 8,3,2,3; }
+</style>
+<rect width="520" height="319" fill="white"/>
+<text x="15.0" y="24.0" class="title-text">Woofer Brace Bars ×2 — Cut Drawing</text>
+<text x="15.0" y="42.0" class="subtitle">276 × 70 mm, 2 layers of 22 mm ply glued to 44 mm</text>
+<text x="15.0" y="232.0" class="note">One bar against the front and one against the back, middle at z=520 mm, long edge against the</text>
+<text x="15.0" y="245.0" class="note">   panel.</text>
+<text x="15.0" y="258.0" class="note">The angled ends (72 mm long, 36 mm left at the side) go clear of the woofer baskets.</text>
+<polygon points="122.0,90.0 398.0,90.0 398.0,126.0 326.0,160.0 194.0,160.0 122.0,126.0" class="panel"/>
+<line x1="122.0" y1="162.0" x2="122.0" y2="192.0" class="dim-line"/>
+<line x1="398.0" y1="162.0" x2="398.0" y2="192.0" class="dim-line"/>
+<line x1="122.0" y1="188.0" x2="398.0" y2="188.0" class="dim-line"/>
+<polygon points="122.0,188.0 126.0,186.0 126.0,190.0" class="arrow"/>
+<polygon points="398.0,188.0 394.0,186.0 394.0,190.0" class="arrow"/>
+<text x="260.0" y="184.0" class="dim-text">276</text>
+<line x1="120.0" y1="90.0" x2="94.0" y2="90.0" class="dim-line"/>
+<line x1="120.0" y1="160.0" x2="94.0" y2="160.0" class="dim-line"/>
+<line x1="98.0" y1="90.0" x2="98.0" y2="160.0" class="dim-line"/>
+<polygon points="98.0,90.0 96.0,94.0 100.0,94.0" class="arrow"/>
+<polygon points="98.0,160.0 96.0,156.0 100.0,156.0" class="arrow"/>
+<text x="93.0" y="125.0" class="dim-text-v" transform="rotate(-90 93.0 125.0)">70</text>
+<line x1="122.0" y1="88.0" x2="122.0" y2="72.0" class="dim-line"/>
+<line x1="194.0" y1="88.0" x2="194.0" y2="72.0" class="dim-line"/>
+<line x1="122.0" y1="76.0" x2="194.0" y2="76.0" class="dim-line"/>
+<polygon points="122.0,76.0 126.0,74.0 126.0,78.0" class="arrow"/>
+<polygon points="194.0,76.0 190.0,74.0 190.0,78.0" class="arrow"/>
+<text x="158.0" y="72.0" class="dim-text">72</text>
+<line x1="400.0" y1="90.0" x2="426.0" y2="90.0" class="dim-line"/>
+<line x1="400.0" y1="126.0" x2="426.0" y2="126.0" class="dim-line"/>
+<line x1="422.0" y1="90.0" x2="422.0" y2="126.0" class="dim-line"/>
+<polygon points="422.0,90.0 420.0,94.0 424.0,94.0" class="arrow"/>
+<polygon points="422.0,126.0 420.0,122.0 424.0,122.0" class="arrow"/>
+<text x="417.0" y="108.0" class="dim-text-v" transform="rotate(-90 417.0 108.0)">36</text>
+</svg>

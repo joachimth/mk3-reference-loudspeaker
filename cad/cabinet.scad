@@ -2,7 +2,7 @@
 // Mk3 Reference Loudspeaker - cabinet (parametric, simulation-stage)
 // =====================================================================
 //
-// v9 layout: 300 x 420 x 1180 mm, 22 mm birch ply, rounded front vertical
+// v9 layout: 320 x 420 x 1180 mm, 22 mm birch ply, rounded front vertical
 // edges, side-mounted push-push GRS 12SW-4HE woofers opposed at the same
 // height. MIDRANGE (ScanSpeak 18W/4424G00) sits at the TOP of the front
 // baffle with the sealed mid chamber behind it; the WAVEGUIDE sits BELOW
@@ -41,22 +41,22 @@ use <GRS-12SW-4HE.scad>
 use <SB26STAC-C000-4.scad>
 
 // ---- External shell -------------------------------------------------
-W       = 300;   // external width  [mm] (250 internal pine / 256 internal ply)
-D       = 420;   // external depth  [mm] (Qtc=0.70 with 25mm pine walls)
+W       = 320;   // external width  [mm] (DD-019; 276 internal in 22 mm ply)
+D       = 420;   // external depth  [mm] (376 internal in 22 mm ply)
 H       = 1180;  // external height [mm]
 wall    = 22;    // panel thickness [mm] (22 mm birch plywood)
 round_r = 19;    // front vertical roundover radius [mm] (R50 leaves no
                  //   flat for the 242 mm waveguide flange — checked below)
 
 // ---- GRS 12SW-4HE woofer (assets/datasheets/GRS-12SW-4HE.md) ---------
-woofer_frame_d  = 332;   // overall frame diameter        [datasheet]
-woofer_cut_d    = 284;   // baffle cutout diameter        [datasheet]
-woofer_bcd      = 319;   // mounting BCD, 8 holes         [datasheet]
-woofer_hole_d   = 5.5;   // mounting hole diameter        [datasheet]
+woofer_frame_d  = 308;   // overall frame diameter        [datasheet drawing]
+woofer_cut_d    = 282;   // cutout = 280 mm basket + 1 mm per side; test on the driver
+woofer_bcd      = 295;   // mounting BCD, 8 slots         [datasheet drawing]
+woofer_hole_d   = 5.5;   // slot width (slots are 5.5 x 8.5) [datasheet drawing]
 woofer_n_holes  = 8;     //                               [datasheet]
-woofer_depth    = 136;   // total depth below mounting flange [datasheet]
-woofer_displ_L  = 4.5;   // ESTIMATE: basket+magnet volume inside the box [L]
-                         //   (GRS-12SW-4HE.md budgets 8-10 L per pair)
+woofer_depth    = 148;   // depth behind the mounting flange (160 overall) [datasheet drawing]
+woofer_displ_L  = 2.5;   // ESTIMATE: magnet + open basket inside the box, per driver [L]
+                         //   (the magnet alone is 0.6 L; the same figure as the design app)
 woofer_Fs       = 22;    // free-air resonance [Hz]       [datasheet]
 woofer_Qts      = 0.43;  // total Q                       [datasheet]
 woofer_Vas_L    = 80.4;  // equivalent volume [L]         [datasheet]
@@ -122,7 +122,7 @@ tw_body_displ_L = 0.25; // ESTIMATE: SB26STAC body behind the back plate [L]
 // shrinks the chamber toward the datasheet's 13 L closed-box target.
 // The plate height is DERIVED from the midrange basket envelope
 // (mid_basket_r_at() from cad/midrange.scad): the basket cone falls away
-// faster (~30 deg) than the divider rises (12 deg), so the binding point
+// faster (~30 deg) than the divider rises (19 deg), so the binding point
 // is at the inner baffle face.
 divider_tilt      = 19;  // [deg] front edge low, rear edge high
 divider_mid_clear = 18;   // clearance divider top -> mid basket underside [mm]
@@ -131,11 +131,15 @@ divider_front_z   = mid_z - mid_basket_r_at(wall) - divider_mid_clear;
 // ---- Bracing ---------------------------------------------------------
 shelf_zs  = [160, 330, 730]; // ring-shelf brace heights in the bass volume [mm]
 shelf_rim = 45;         // ring-shelf rim width [mm] (open centre = airflow)
+brace_bar_d = 70;       // woofer-line brace bars: depth (front-rear) [mm]
+brace_bar_t = 44;       // woofer-line brace bars: height, two 22 mm layers [mm]
+brace_bar_end = 36;     // bar depth at the side walls, clear of the basket [mm]
+brace_bar_run = 72;     // length of the angled cut at each bar end [mm]
 coupling_r = 55;        // coupling block radius [mm] — block length is
                         //   derived from the actual magnet gap (echoed)
 
 // ---- Targets ----------------------------------------------------------
-bass_target_L = 75;    // net bass volume target (docs/09) [L]
+bass_target_L = 90;    // least net bass volume accepted (docs/09) [L]
 mid_target_L  = 13;    // 18W/4424G00 datasheet closed-box recommendation [L]
 
 // ---- View flags (CI overrides these per render) ----------------------
@@ -178,9 +182,9 @@ div_t_vert  = wall / cos(divider_tilt);   // vertical plate thickness
 V_bass_gross = A_in * (div_top_avg - div_t_vert - wall);
 V_mid_gross  = A_in * ((H - wall) - div_top_avg);
 
-// brace displacement (notches for the woofer baskets ignored -> slightly
-// conservative, i.e. net volumes err low)
-V_window   = (sect_A(wall + 4) - sect_A(wall + 70)) * 36;
+// brace displacement: two woofer-line bars and the ring shelves
+V_window   = 2 * (w_in * brace_bar_d
+                  - (brace_bar_d - brace_bar_end) * brace_bar_run) * brace_bar_t;
 V_shelves  = len(shelf_zs) * (sect_A(wall) - sect_A(wall + shelf_rim)) * wall;
 V_coupling = show_coupling_block ? PI * coupling_r * coupling_r * max(magnet_gap, 0) : 0;
 
@@ -212,6 +216,7 @@ mid_screw_land = (mid_bcd - mid_hole_d - mid_cut_d) / 2;  // wood inside BCD
 mid_top_margin = (H - wall) - (mid_z + mid_cut_d/2);      // cutout vs inner top
 flat_front_w   = W - 2*round_r;               // flat width of the front face
 side_cut_margin = (D - woofer_cut_d) / 2;     // side panel margin at cutout
+woofer_screw_land = (woofer_bcd - woofer_hole_d - woofer_cut_d) / 2; // wood inside BCD
 // vertical gap on the front face between the mid rebate (above) and the
 // waveguide flange recess (below)
 baffle_gap = (mid_z - (mid_face_d + mid_fit_clear)/2)
@@ -245,6 +250,8 @@ echo(str("Displacements: woofers ", 2*woofer_displ_L, " L, braces ",
          mid_displ_L, " L (in mid)"));
 echo(str("Woofer magnet gap (push-push): ", r1(magnet_gap),
          " mm  -> coupling block length"));
+echo(str("Woofer cutout Ø", woofer_cut_d, ": screw land ", r1(woofer_screw_land),
+         " mm inside BCD Ø", woofer_bcd));
 echo(str("Woofer cutout -> divider clearance: ", r1(woofer_div_clear), " mm"));
 echo(str("Mid cutout Ø", r1(mid_cut_d), ": screw land ", r1(mid_screw_land),
          " mm inside BCD Ø", mid_bcd, ", top panel margin ", r1(mid_top_margin),
@@ -263,12 +270,17 @@ if (abs(V_mid_net/1e6 - mid_target_L) > 4)
     echo(str("WARNING: mid chamber ", r1(V_mid_net/1e6), " L is far from the ",
              mid_target_L, " L datasheet recommendation — adjust divider_tilt ",
              "or divider_mid_clear."));
+// basket radius + 8 mm at the inner wall must clear the angled bar ends
+if (d_in/2 - brace_bar_end < woofer_cut_d/2 + 8)
+    echo("WARNING: woofer-line brace bars reach into the woofer basket — reduce brace_bar_end.");
 if (magnet_gap < 2)
     echo("WARNING: opposed woofer magnets collide — cabinet too narrow (W).");
 if (woofer_div_clear < 5)
     echo("WARNING: divider plate hits the woofer cutout — lower woofer_z or raise the divider.");
 if (mid_screw_land < 3)
     echo("WARNING: mid cutout leaves <3 mm screw land inside the mounting BCD.");
+if (woofer_screw_land < 3)
+    echo("WARNING: woofer cutout leaves <3 mm screw land inside the mounting BCD.");
 if (mid_top_margin < 10)
     echo("WARNING: mid cutout too close to the inner top face — lower mid_z.");
 if (flat_front_w < wg_flange_w + wg_fit_clear + 2)
@@ -357,7 +369,7 @@ module side_cut(sign, z, dia) {
     translate([sign*(W/2 - wall - eps), 0, z]) rotate([0, sign*90, 0])
         cylinder(h = wall + 2*eps, r = dia/2, $fn = fn);
 }
-// woofer mounting pilots (datasheet: 8 x Ø5.5 on Ø319 BCD)
+// woofer mounting pilots (datasheet drawing: 8 slots 5.5 x 8.5 on Ø295 BCD)
 module side_pilots(sign, z) {
     for (a = [0:360/woofer_n_holes:359])
         translate([sign*(W/2 - wall - eps), (woofer_bcd/2)*cos(a), z + (woofer_bcd/2)*sin(a)])
@@ -403,16 +415,18 @@ module divider_plate() {
     }
 }
 
-// window brace ring tying all four panels around the woofer line,
-// notched for the woofer baskets
+// two brace bars at the woofer line, side wall to side wall: one behind the
+// front, one before the back. The ends are cut at an angle so that they
+// clear the woofer baskets (a closed ring has no room for its sides there).
 module brace_window(z) {
     color("Blue", 0.8)
-    difference() {
-        translate([0, 0, z - 18]) linear_extrude(36)
-            difference() { offset(-wall - 4)  profile2d(W, D, round_r);
-                           offset(-wall - 70) profile2d(W, D, round_r); }
-        woofer_body_clear();
-    }
+    for (f = [0, 1]) mirror([0, f, 0])
+        translate([0, 0, z - brace_bar_t/2]) linear_extrude(brace_bar_t)
+            polygon([[-w_in/2, d_in/2], [w_in/2, d_in/2],
+                     [w_in/2, d_in/2 - brace_bar_end],
+                     [w_in/2 - brace_bar_run, d_in/2 - brace_bar_d],
+                     [-w_in/2 + brace_bar_run, d_in/2 - brace_bar_d],
+                     [-w_in/2, d_in/2 - brace_bar_end]]);
 }
 
 // ring shelf brace: ties all four panels, open centre so the bass volume

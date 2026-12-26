@@ -15,13 +15,12 @@ Approximate prices in EUR (incl. VAT). Updated July 7, 2026.
 
 | Item | Qty | Unit Price | Total | Notes |
 |------|:---:|:----------:|:-----:|-------|
-| 22mm birch plywood (1.22×2.44m sheet) | 1 | ~€45 | €45 | BB ply preferred. Cabinet locked W300 D420 H1180 |
-| 18mm MDF (bracing) | 0.5 sheet | ~€20 | €10 | Internal braces and driver mounting rings |
+| 22mm birch plywood (1.22×2.44m sheet) | 1 | ~€45 | €45 | BB ply preferred. Cabinet 320 × 420 × 1180 mm (DD-019). The parts are ~2.35 m² of a 2.98 m² sheet; lay them out before cutting. Braces are cut from the same sheet |
 | T-nuts M6 (driver mounting) | 20 | ~€0.20 | €4 | 8 per woofer + 4 per mid + 4 per tweeter |
 | Bolts M6×25mm (driver mounting) | 20 | ~€0.15 | €3 | |
 | Wood screws (various) | 1 box | ~€5 | €5 | For bracing and assembly |
 | Wood glue (e.g. Titebond II) | 1L | ~€12 | €12 | |
-| **Cabinet total** | | | **€69** | |
+| **Cabinet total** | | | **€59** | |
 
 ## Damping & Acoustics
 
@@ -30,8 +29,7 @@ Approximate prices in EUR (incl. VAT). Updated July 7, 2026.
 | Acoustic foam / polyester damping | 1 roll | ~€15 | €15 | Internal cabinet lining, ~30mm thick |
 | Acoustic damping putty | 2 sheets | ~€5 | €10 | For panel constrained-layer damping |
 | Self-adhesive bitumen pads | 1 pack | ~€10 | €10 | Panel damping on large surfaces |
-| Port tube (if ported) | 2 | ~€3 | €6 | 2x flared ports for each woofer chamber |
-| **Damping total** | | | **€41** | |
+| **Damping total** | | | **€35** | |
 
 ## Crossover / DSP (active, MiniDSP-based)
 
@@ -79,14 +77,14 @@ Passive crossover (if building passive version as backup):
 | Category | Cost (EUR, per speaker) | Cost (EUR, for pair) |
 |----------|:-----------------------:|:--------------------:|
 | Drivers | €176 | €352 |
-| Cabinet materials | €69 | €138 |
-| Damping & acoustics | €41 | €82 |
+| Cabinet materials | €59 | €118 |
+| Damping & acoustics | €35 | €70 |
 | Active wiring + connectors | €35 | €70 |
 | Waveguide (3D printed) | €35 | €70 |
 | Finishing | €40 | €80 |
-| **Active subtotal** | **€396** | **€792** |
+| **Active subtotal** | **€380** | **€760** |
 | Optional passive crossover | €95 | €190 |
-| **Total with passive backup** | **€491** | **€982** |
+| **Total with passive backup** | **€475** | **€950** |
 
 ## Notes
 

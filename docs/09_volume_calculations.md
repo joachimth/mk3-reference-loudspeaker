@@ -7,7 +7,7 @@
 The cabinet contains two distinct acoustically separate volumes:
 
 1. **Bass chamber** - main sealed enclosure for the two GRS 12SW-4HE woofers (volume under the divider plate)
-2. **Mid chamber** - sealed sub-enclosure for the ScanSpeak 15W midrange
+2. **Mid chamber** - sealed sub-enclosure for the ScanSpeak 18W/4424G00 midrange
 
 These two volumes must be designed independently. The mid chamber is fully sealed from the bass chamber.
 
@@ -17,8 +17,8 @@ These two volumes must be designed independently. The mid chamber is fully seale
 
 ### Target
 
-- Net bass volume: approximately 75 L (volume under the divider plate)
-- Sealed alignment: Fc ~39 Hz, Qtc ~0.76 → 28 Hz / 0.707 via Linkwitz Transform
+- Net bass volume: approximately 93.5 L (volume under the divider plate, DD-019)
+- Sealed alignment: Fc ~36 Hz, Qtc ~0.71 → 28 Hz / 0.707 via Linkwitz Transform
 
 ### Driver parameters (two GRS 12SW-4HE)
 
@@ -28,7 +28,7 @@ These two volumes must be designed independently. The mid chamber is fully seale
 | Vas | 80.4 L | Equivalent pair: see below |
 | Qts | 0.43 | 0.43 (unchanged) |
 | Sd | 504 cm² | 1008 cm² |
-| Xmax | 12.5 mm (Klippel) | — |
+| Xmax | 12.5 mm | — |
 
 For **N** identical drivers sharing one sealed enclosure, the system behaves like
 a single equivalent driver with N times the Sd and **N times the Vas**:
@@ -40,14 +40,14 @@ Fc  = Fs  × sqrt(1 + Vas_total / Vb)
 ```
 
 For two GRS 12SW-4HE (Vas 80.4 L each), `Vas_total = 2 × 80.4 = 160.8 L`. In a
-~75 L net enclosure:
+~93.5 L net enclosure:
 
 ```
-Qtc = 0.43 × sqrt(1 + 160.8/75) ≈ 0.76
-Fc  = 22.0 × sqrt(1 + 160.8/75) ≈ 39.0 Hz
+Qtc = 0.43 × sqrt(1 + 160.8/93.5) ≈ 0.71
+Fc  = 22.0 × sqrt(1 + 160.8/93.5) ≈ 36.3 Hz
 ```
 
-This gives a sealed Fc of ~39 Hz with Qtc ~0.76, which is then transformed via a
+This gives a sealed Fc of ~36 Hz with Qtc ~0.71, which is then transformed via a
 Linkwitz Transform to Fc 28 Hz / Qtc 0.707 in the DSP. The figures are simplified
 estimates — reproduced by
 [../simulations/bass_alignment_maxspl.py](../simulations/bass_alignment_maxspl.py)
@@ -56,45 +56,29 @@ and [../simulations/bass_volume_compare.py](../simulations/bass_volume_compare.p
 
 ### Gross vs. net volume
 
-The gross internal bass chamber volume must exceed 75 L by the volume displaced by:
-
-- Driver motor assemblies extending into the cabinet (woofer displacement)
-- Bracing material inside the cabinet
-- Damping material
-- Mid chamber walls
-
-Deductions per 12-inch woofer depend strongly on motor depth. The GRS 12SW-4HE is
-a deep driver (~136 mm overall depth, large magnet), so each displaces roughly
-3-5 L inside the cabinet — budget ~8-10 L for the pair rather than the ~5 L for
-the previous 8SW pair.
-Bracing: estimate 2-5% of gross volume depending on brace density.
-
-The gross external volume of the main cabinet (minus walls and mid chamber) will need to be calculated from the final cabinet drawings.
-
-### External dimensions and gross volume estimate
-
-Using the external dimensions 300 × 370 × 1080 mm and 22 mm walls on all six sides:
+The cabinet is 320 × 420 × 1180 mm outside with 22 mm panels:
 
 ```
-Internal width:  300 - 2×22 = 256 mm
-Internal depth:  370 - 2×22 = 326 mm
-Internal height: 1080 - 2×22 = 1036 mm
+Internal width:  320 - 2×22 = 276 mm
+Internal depth:  420 - 2×22 = 376 mm
+Internal height: 1180 - 2×22 = 1136 mm
 
-Total gross internal volume = 256 × 326 × 1036 / 1,000,000 = ~86.5 L
+Total gross internal volume = 276 × 376 × 1136 / 1,000,000 = ~117.9 L
 ```
 
-Deductions from gross total:
-- Mid chamber: ~5.7 L (net) + walls
-- Driver displacement (2 woofers): ~8-10 L estimated (deep 12SW magnets, ~3-5 L each)
-- Bracing: ~4-6 L estimated
-- Damping material: minor
+The tilted divider plate splits it. The figures are echoed by
+[`cad/cabinet.scad`](../cad/cabinet.scad) when it is rendered:
 
-Approximate remaining bass net volume: ~86.5 - 5.7 - 6 - 9 = ~66 L
+| Bass chamber | Volume |
+|---|---|
+| Gross, under the divider plate | ~104.2 L |
+| Two GRS 12SW-4HE (estimate) | −5.0 L |
+| Shelves, brace bars and coupling block | −5.1 L |
+| Waveguide and tweeter (estimate) | −0.7 L |
+| **Net** | **~93.5 L** |
 
-This is below the 75 L target, so the divider plate position must be set to
-allocate enough volume under it for the bass chamber. The exact figure must be
-calculated from the final CAD model — the divider plate height is the primary
-control for bass vs. the upper cabinet volume.
+Damping material is not counted. In 25 mm pine with the same outside dimensions
+the net bass volume is ~88.7 L (Qtc ~0.72, Fc ~37 Hz).
 
 ---
 
@@ -102,11 +86,11 @@ control for bass vs. the upper cabinet volume.
 
 ### Target
 
-- Net mid chamber volume: approximately 5.7 L
+- Net mid chamber volume: approximately 11 L (gross ~11.3 L less ~0.3 L for the driver); Qtc ~0.68, Fc ~88 Hz from datasheet values
 
 ### Purpose
 
-The ScanSpeak 15W midrange operates in a sealed chamber to:
+The ScanSpeak 18W/4424G00 midrange operates in a sealed chamber to:
 - Provide controlled acoustic loading below the crossover frequency
 - Isolate the midrange from the bass chamber (prevents bass energy from entering the midrange from behind)
 - Allow independent damping optimization
@@ -117,15 +101,10 @@ The mid chamber is positioned at the top of the cabinet interior, behind the mid
 
 ### Construction
 
-The mid chamber walls will be constructed from 22 mm plywood panels inside the main cabinet, sealing the midrange driver's rear from the bass chamber. All seams must be fully sealed.
-
-### Volume calculation
-
-5.7 L net volume, allowing for:
-- 15W driver displacement: approximately 0.3-0.5 L
-- Chamber wall material: accounted for in gross dimensions
-
-The chamber will be dimensioned from the CAD model once driver dimensions are confirmed.
+One tilted divider plate (22 mm plywood, 19°) separates the chamber from the bass
+chamber. It runs from ~985 mm above the bottom at the front to ~1114 mm at the
+back, and the front, sides, top and back of the cabinet are the chamber's other
+walls. All seams must be fully sealed.
 
 ### Damping
 
@@ -140,7 +119,7 @@ The mid chamber should be:
 
 | Volume | Target (net) | Status |
 |---|---|---|
-| Bass chamber | ~75 L (under divider plate) | Estimated from external dimensions + divider plate, pending CAD |
-| Mid chamber | ~5.7 L | Pending CAD |
+| Bass chamber | ~93.5 L (under the divider plate) | Calculated by the CAD model, not measured |
+| Mid chamber | ~11 L | Calculated by the CAD model, not measured |
 
-Both volumes are to be verified in the final 3D CAD model before construction.
+Measure the finished box (impedance sweep) before the Linkwitz Transform is final.

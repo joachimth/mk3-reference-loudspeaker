@@ -4,7 +4,8 @@
 > (Discovery, 18 cm) — see DD-016 and CHANGELOG v9. It replaces the
 > 15W/4434G00 selected below; the 15W analysis is kept as the selection
 > history. Datasheet: `assets/datasheets/18W-4424G00.md`; parametric model:
-> `cad/midrange.scad`.
+> `cad/midrange.scad`. It sits at the top of the baffle, 165 mm c-c from the
+> waveguide, in a ~11 L chamber (DD-019). The 5.7 L and 140 mm below are history.
 
 ---
 

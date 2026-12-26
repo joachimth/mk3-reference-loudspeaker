@@ -14,11 +14,11 @@ This helps Joachim see whether the cabinet design needs revision based
 on real driver measurements.
 
 ASSUMPTIONS
-- 2 x GRS 12SW-4HE per loudspeaker, shared sealed ~65 L net chamber (v9)
+- 2 x GRS 12SW-4HE per loudspeaker, one sealed chamber of ~93.5 L net (cad/cabinet.scad)
 - N-driver sealed relation applied
 - GRS 12SW DATS (Jul 25): Qts=0.51 (vs 0.43). Fs assumed same (22 Hz) since
   DAYTONAUDIO measurement didn't show a significant Fs shift.
-- 18W/4424G00 mid chamber: ~13 L sealed (datasheet closed-box rec)
+- 18W/4424G00 mid chamber: ~11 L sealed (datasheet closed-box rec. 13 L)
 - 18W DATS (Jul 25, after 5h break-in): Fs=64.5 Hz, Qts=0.58, Vas~19L
   (break-in trending toward spec Fs 49 Hz, Qts 0.38 — re-measure needed)
 
@@ -29,6 +29,8 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+from cabinet_params import BASS_NET_L, MID_NET_L
 
 rho = 1.18
 
@@ -67,7 +69,7 @@ def hp2(f, Fc, Q):
     return s2 / np.sqrt((1 - s2) ** 2 + (f / (Fc * Q)) ** 2)
 
 # === BASS SECTION — GRS 12SW-4HE ===
-Vb_bass = 65  # v9 net bass volume (L)
+Vb_bass = BASS_NET_L
 
 print("=" * 65)
 print("  BASS: 2× GRS 12SW-4HE in shared sealed chamber")
@@ -82,7 +84,7 @@ for label, d in [("Datasheet", GRS12_DS), ("DATS Jul 25", GRS12_DATS)]:
     print(f"    Vb={Vb_bass} L  ->  Qtc={Qtc:.3f},  Fc={Fc:.1f} Hz")
 
 # === MID SECTION — 18W/4424G00 ===
-Vb_mid = 13  # v9 mid chamber (L)
+Vb_mid = MID_NET_L
 print("\n" + "=" * 65)
 print("  MID: 18W/4424G00 in sealed chamber")
 print("=" * 65)
@@ -114,7 +116,7 @@ fig, axes = plt.subplots(3, 1, figsize=(12, 13), sharex=True)
 
 # Top: Bass response
 ax = axes[0]
-ax.set_title("Bass alignment: 2× GRS 12SW-4HE sealed 65 L — Datasheet vs DATS (Jul 25)",
+ax.set_title(f"Bass alignment: 2× GRS 12SW-4HE sealed {Vb_bass:g} L — Datasheet vs DATS (Jul 25)",
              fontsize=12, fontweight="bold")
 
 for label, (Qtc, Fc), col, ls in [
@@ -155,7 +157,7 @@ ax.grid(True, which="both", alpha=0.3)
 
 # Bottom: midrange chamber alignment
 ax = axes[2]
-ax.set_title("Midrange chamber: 18W/4424G00 sealed 13 L — Datasheet vs DATS (5h break-in)",
+ax.set_title(f"Midrange chamber: 18W/4424G00 sealed {Vb_mid:g} L — Datasheet vs DATS (5h break-in)",
              fontsize=12, fontweight="bold")
 
 for label, (Qtc, Fc), col, ls in [
@@ -187,7 +189,7 @@ print(f"\n✓ wrote {out}")
 print("\n" + "=" * 65)
 print("  SUMMARY")
 print("=" * 65)
-print(f"\n  Bass (2× GRS 12SW, 65 L shared sealed):")
+print(f"\n  Bass (2× GRS 12SW, {Vb_bass:g} L shared sealed):")
 print(f"    {'Parameter':<25} {'Datasheet':<15} {'DATS Jul 25':<15}")
 print(f"    {'-'*25} {'-'*15} {'-'*15}")
 print(f"    {'Fs (Hz)':<25} {GRS12_DS['Fs']:<15} {GRS12_DATS['Fs']:<15}")
@@ -196,7 +198,7 @@ print(f"    {'Qtc':<25} {results_bass['Datasheet'][0]:<15.3f} {results_bass['DAT
 print(f"    {'Fc (Hz)':<25} {results_bass['Datasheet'][1]:<15.1f} {results_bass['DATS Jul 25'][1]:<15.1f}")
 print(f"    {'LT boost range (Hz)':<25} {results_bass['Datasheet'][1]:.1f}->{Fc_target:<9.0f} {results_bass['DATS Jul 25'][1]:.1f}->{Fc_target:<9.0f}")
 
-print(f"\n  Mid (18W/4424G00, 13 L sealed):")
+print(f"\n  Mid (18W/4424G00, {Vb_mid:g} L sealed):")
 print(f"    {'Parameter':<25} {'Datasheet':<15} {'DATS 5h BI':<15}")
 print(f"    {'-'*25} {'-'*15} {'-'*15}")
 print(f"    {'Fs (Hz)':<25} {SS18_DS['Fs']:<15} {SS18_DATS['Fs']:<15}")

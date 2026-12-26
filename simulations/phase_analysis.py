@@ -11,7 +11,7 @@ Shows:
   3. Summed phase coherence at crossover points
   4. Excess group delay from cascaded filters (woofer: 4 biquads)
 
-The woofer path is HP 18 BW2 + LT 41→28 Hz + LP 200 BW4 = 4 biquads, as
+The woofer path is HP 18 BW2 + LT 36→28 Hz + LP 200 BW4 = 4 biquads, as
 dsp-configs/generate_minidsp.py writes them. Until 26 Dec 2026 this script put
 every 4th-order filter in the chain twice (8th order), and the group delays it
 gave were about twice too long.
@@ -123,7 +123,7 @@ def sub_hp_18_tf():
     """18 Hz BW2 highpass."""
     return butterworth_2nd_tf(18.0, lp=False)
 
-def lt_tf(f0=41.0, f1=28.0, Q0=0.80, Q1=0.707):
+def lt_tf(f0=36.3, f1=28.0, Q0=0.71, Q1=0.707):
     """Linkwitz Transform from (f0, Q0) to (f1, Q1).
     
     H(s) = (s^2 + s·ω0/Q0 + ω0²) / (s^2 + s·ω1/Q1 + ω1²)
@@ -240,7 +240,7 @@ for name, gd in [("Woofer", gd_w), ("Mid", gd_m), ("Tweeter", gd_t), ("System", 
 
 # Excess group delay at 20 Hz (woofer path has 4 biquads in series)
 print(f"\n--- Excess group delay analysis ---")
-print(f"Woofer path filter chain: HP18-BW2 + LT 41→28 Hz + LP200-BW4 = 4 biquads")
+print(f"Woofer path filter chain: HP18-BW2 + LT 36→28 Hz + LP200-BW4 = 4 biquads")
 print(f"  20 Hz group delay: {gd_w[np.argmin(np.abs(f-20))]*1000:.1f} ms")
 print(f"  30 Hz group delay: {gd_w[np.argmin(np.abs(f-30))]*1000:.1f} ms")
 print(f"  50 Hz group delay: {gd_w[np.argmin(np.abs(f-50))]*1000:.1f} ms")
@@ -303,7 +303,7 @@ ax = axes[2]
 # Compute individual stage group delays
 H_stages = {}
 H_stages["HP 18 BW2"] = woofer_hp(f)
-H_stages["LT 41→28 Hz"] = woofer_lt(f)
+H_stages["LT 36→28 Hz"] = woofer_lt(f)
 H_stages["LP 200 BW4"] = woofer_lp(f)
 
 total_gd = np.zeros_like(f)

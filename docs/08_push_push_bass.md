@@ -44,15 +44,15 @@ one driver higher than the other) offsets that line of action and re-introduces
 a rocking moment on the cabinet, so it is avoided. (An earlier layout proposed a
 ~350 mm / ~700 mm stagger; this has been dropped — see [REVIEW.md](../REVIEW.md) §C3.)
 
-The geometry fits: the GRS 12SW-4HE overall depth is ~136 mm, so in the ~276 mm
-internal width two opposed magnets leave roughly `276 − 2×136 ≈ 4 mm` of static
-clearance between them (the magnets are fixed to the baskets/walls and do not
-move). This is a tight gap — much tighter than the ~22 mm available with the
-previous 8SW (~117 mm depth). A short rigid coupling block (h=20 mm, r=55 mm in
-the current CAD) is bonded across this gap between the two magnet assemblies — see
-*Mechanical coupling* below. The tight clearance means the coupling block
-dimensions and basket profile must be verified against a physical driver before
-committing the cabinet.
+The geometry fits: the GRS 12SW-4HE is 148 mm deep behind its mounting flange
+(manufacturer's drawing). With the flange on the outside of a 22 mm panel it
+reaches 126 mm into the cabinet, so in the 276 mm internal width of the 320 mm
+wide cabinet two opposed magnets leave `276 − 2×126 = 24 mm` between them (the
+magnets are fixed to the baskets/walls and do not move). In the earlier 300 mm
+wide cabinet the same sum gave only 4 mm, which is one of the reasons for
+[DD-019](../DESIGN_DECISIONS.md). A short rigid coupling block (24 mm long,
+Ø110 mm in the current CAD) is bonded across this gap — see *Mechanical coupling*
+below. Measure the depth on the physical drivers before cutting the block.
 
 ---
 
@@ -62,7 +62,7 @@ In a push-push configuration, the wiring polarity determines whether the drivers
 
 **Correct wiring (push-push):**
 - Both driver cones move outward simultaneously
-- The magnetic polarity of the two drivers is opposite relative to the current direction
+- The two drivers are identical and get the same polarity: neither is reversed relative to the other
 - In practice: wire the two 4-ohm drivers in series, with one driver's positive terminal connected to the other's negative terminal
 
 **Verification test:**
@@ -88,12 +88,13 @@ Push-pull cancels the acoustic output - it is not useful for producing bass. Pus
 ## Mechanical coupling
 
 With the two drivers opposed at the same height, a short rigid **coupling block**
-(h=20 mm, r=55 mm in the current CAD) is bonded across the ~4 mm gap between the
+(24 mm long, Ø110 mm in the current CAD) is bonded across the ~24 mm gap between the
 magnet assemblies. This ties the two motors together so they cannot independently
 excite the cabinet side panels — the ideal force-cancelling arrangement, and the
 main reason same-height opposed placement is preferred over a stagger.
 
-The block must not significantly obstruct the bass chamber air flow. Its size and
+The block must not cover the vents in the magnets or significantly obstruct the
+bass chamber air flow. Its size and
 fixing are finalized in CAD and confirmed in the prototype phase.
 
 ---
@@ -109,7 +110,7 @@ fixing are finalized in CAD and confirmed in the prototype phase.
 ## Open items
 
 - Confirm the opposed woofer center height matches the bracing layout
-- Verify the coupling block (h=20 mm, r=55 mm) fits the ~4 mm magnet gap in the 300 × 370 mm cross-section without choking air flow — this is much tighter than the previous 8SW design and must be checked against a physical 12SW driver
-- Confirm 12SW basket depth (~136 mm) and frame (~332 mm) clear the cabinet internals
+- Verify that the coupling block (24 mm long, Ø110 mm) fits the ~24 mm magnet gap and leaves the magnet vents free — check against the physical drivers
+- Confirm 12SW depth (148 mm behind the flange) and frame (Ø308 mm) clear the cabinet internals
 - Develop polarity test procedure for prototype verification
 - Measure cabinet vibration with and without push-push coupling (optional)

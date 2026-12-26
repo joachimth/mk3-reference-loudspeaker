@@ -66,7 +66,7 @@ def bw(x, order):
     return -10 * math.log10(1 + x ** (2 * order))
 
 
-def transform(f, f0=41.0, q0=0.80, fp=28.0, qp=0.707):
+def transform(f, f0=36.3, q0=0.71, fp=28.0, qp=0.707):
     def poly(fc, q):
         return abs(complex(fc * fc - f * f, f * fc / q))
     return db(poly(f0, q0) / poly(fp, qp))
@@ -97,7 +97,7 @@ class CommittedFiles(unittest.TestCase):
 
     def test_woofer_has_subsonic_transform_and_low_pass(self):
         for folder, rate, chans in each():
-            for f in (10, 18, 25, 28, 41, 60, 100, 200, 400):
+            for f in (10, 18, 25, 28, 36, 60, 100, 200, 400):
                 want = bw(18 / f, 2) + transform(f) + bw(warped(f, 200, rate), 4)
                 self.assertAlmostEqual(level(chans["woofer"], f, rate), want, delta=0.05, msg=f"{folder} {f} Hz")
 

@@ -14,7 +14,7 @@ Woofer upgraded from GRS 8SW-4HE-8 (8") to GRS 12SW-4HE (12" high excursion).
 
 **Changes:**
 - 2 × GRS 12SW-4HE push-push woofers (Fs 22 Hz, Xmax 12.5 mm, Sd 504 cm²)
-- Bass volume ~65 L under divider plate
+- Bass volume ~75 L target under divider plate
 - Linkwitz Transform: Fc 39→28 Hz, Qtc 0.76→0.707
 - Max SPL @ 30 Hz: +16 dB over v7
 - See DD-015
@@ -29,11 +29,11 @@ The v9 design upgrades the midrange and optimizes the bass/mid crossover.
 - Midrange replaced: ScanSpeak 15W/4434G00 → **18W/4424G00** (Discovery, 18 cm, 91 dB)
 - Layout flipped: midrange on top, waveguide/tweeter below, full-width tilted divider between
 - Bass/mid crossover: 150 Hz LR4 → **200 Hz BW4** (fills woofer rolloff dip)
-- Cabinet width: 300 mm → **320 mm** (12SW magnet clearance), depth 380 mm, height 1180 mm
+- Cabinet width: 300 mm → **320 mm** (12SW magnet clearance), depth **420 mm** (DD-019), height 1180 mm
 - Front roundovers: R50 → **R19**
 - Mid/tweeter c-c: 150 mm → **165 mm** (physical minimum with 18W faceplate)
 - DSP gains rebalanced: **W0/M-4/T-9** (woofer at unity, pad others down)
-- DSP correction reduced: ±6 → ±1.3 dB
+- DSP correction reduced: ±6 → ±1.4 dB
 - See DD-016, DD-017
 
 **Remaining goals (prototype validation):**

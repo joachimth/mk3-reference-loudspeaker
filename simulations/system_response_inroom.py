@@ -18,7 +18,7 @@ Room model (average living room — "gennemsnitlig stue"):
 
 DSP model (v9 actual settings):
   - Woofer gain: 0.0 dB (unity), Mid gain: -4.0 dB, Tweeter gain: -9.0 dB
-  - Subsonic HP 18 Hz LR2 (the DSP files have BW2, 3 dB more at 18 Hz), Linkwitz Transform 39→28 Hz Q0.76→0.707
+  - Subsonic HP 18 Hz LR2 (the DSP files have BW2, 3 dB more at 18 Hz), Linkwitz Transform 36.3→28 Hz Q0.71→0.707
   - Room EQ: parametric correction toward Harman target curve
   - Residual ripple ±1-2 dB (limited PEQ bands, 1/3 octave smoothing)
 
@@ -58,7 +58,7 @@ import matplotlib.pyplot as plt
 from scipy.ndimage import uniform_filter1d
 import csv
 
-from cabinet_params import baffle_step_db_side, baffle_step_db_front, A_SIDE_M, A_FRONT_M, F_BS_SIDE, F_BS_FRONT
+from cabinet_params import baffle_step_db_side, baffle_step_db_front, sealed_bass, A_SIDE_M, A_FRONT_M, F_BS_SIDE, F_BS_FRONT
 
 c_speed = 343.0
 
@@ -126,7 +126,7 @@ def lr2_hp_db(f, fc):
 # ============================================================
 #  Baffle step (from cabinet.scad via cabinet_params.py)
 # ============================================================
-# Side-mounted woofers:  a = D/2 = 0.190 m → f_bs = 287 Hz
+# Side-mounted woofers:  a = D/2 = 0.210 m → f_bs = 260 Hz
 # Front-mounted mid/tweeter: a = W/2 = 0.160 m → f_bs = 341 Hz
 # bs_side / bs_front computed after frequency array f is defined below
 
@@ -144,8 +144,8 @@ def wg_loading_db(f, gain_db, f_low=1000, f_high=2000):
 # ============================================================
 #  Woofer model: 2x GRS 12SW-4HE sealed + LT
 # ============================================================
-# Updated with DATS break-in design values (Jul 26): Fs=23.25, Qts=0.46 in 75L -> Fc=41.2, Qtc=0.82
-Fc_w = 41.2; Qtc_w = 0.82; sens_w = 84.5  # per driver, 2 drivers +3 dB
+# Updated with DATS break-in design values (Jul 26): Fs=23.25, Qts=0.46 in the ~93.5 L of cabinet.scad -> Fc ~38.3 Hz, Qtc ~0.76
+Fc_w, Qtc_w = sealed_bass(23.25, 0.46, 80.4); sens_w = 84.5  # per driver, 2 drivers +3 dB
 
 def woofer_response(f):
     s = 1j * f / Fc_w
