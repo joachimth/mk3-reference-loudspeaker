@@ -56,7 +56,7 @@ The 200 Hz BW4 crossover was selected to:
 - Fill the response dip at the woofer rolloff that occurred with the previous 150 Hz LR4 crossover
 
 **Woofer low-pass:** 200 Hz BW4
-The woofers are rolled off at 200 Hz. Below 200 Hz the full bass SPL is produced by the GRS push-push system. The bass system also receives a high-pass filter at approximately 20 Hz to protect the woofers from infrasonic content.
+The woofers are rolled off at 200 Hz. Below 200 Hz the full bass SPL is produced by the GRS push-push system. The bass system also receives an 18 Hz BW2 high-pass filter to protect the woofers from infrasonic content.
 
 **Midrange high-pass:** 200 Hz BW4
 The 18W/4424G00 midrange is high-passed at 200 Hz. This removes bass loading from the midrange driver and the mid chamber.

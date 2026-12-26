@@ -18,7 +18,7 @@ Room model (average living room — "gennemsnitlig stue"):
 
 DSP model (v9 actual settings):
   - Woofer gain: 0.0 dB (unity), Mid gain: -4.0 dB, Tweeter gain: -9.0 dB
-  - Subsonic HP 18 Hz LR4, Linkwitz Transform 39→28 Hz Q0.76→0.707
+  - Subsonic HP 18 Hz LR2 (the DSP files have BW2, 3 dB more at 18 Hz), Linkwitz Transform 39→28 Hz Q0.76→0.707
   - Room EQ: parametric correction toward Harman target curve
   - Residual ripple ±1-2 dB (limited PEQ bands, 1/3 octave smoothing)
 
@@ -39,7 +39,7 @@ Data sources:
   - SB26STAC-C000-4: assets/datasheets/SB26STAC-C000-4_freq_response.csv (digitized)
   - GRS 12SW-4HE: modeled from T/S params (sealed alignment + LT)
   - Room gain: Schroeder model, typical living room placement
-  - DSP gains: from mk3-v9-200-1100-bw4-lr4.xml
+  - DSP gains: DESIGN_DECISIONS.md (woofer 0, mid -4, tweeter -9 dB)
 
 ASSUMPTIONS
   - Datasheet curves measured on IEC baffle, normalized to 2.83V/1m

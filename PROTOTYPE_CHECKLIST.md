@@ -87,7 +87,7 @@ This is **the design gate**. If the SB26STAC can't do 1100 Hz with low distortio
 
 **After the test:**
 - [ ] If 1100 Hz passes: confirm fc = 1100 Hz, update DESIGN_DECISIONS.md
-- [ ] If 1100 Hz fails: update fc_mid in all simulation scripts + MiniDSP XML config
+- [ ] If 1100 Hz fails: update fc_mid in all simulation scripts + MiniDSP files
 - [ ] Measure real c-c from printed waveguide flange to 18W frame — expected 165 mm (DD-016)
 - [ ] Update cc_mid_tw_mm in design_versions_comparison.py + DESIGN_DECISIONS.md DD-011
 
@@ -98,7 +98,7 @@ This is **the design gate**. If the SB26STAC can't do 1100 Hz with low distortio
 The cabinet CAD is fully parametric. Once these 3 steps are done:
 
 1. Order drivers (2× GRS, 1× 18W/4424G00, 1× SB26STAC-C000-4 per speaker)
-2. DSP: MiniDSP 4×10 HD — import `mk3-v9-200-1100-bw4-lr4.xml`
+2. DSP: MiniDSP 4×10 HD — the files and steps in `dsp-configs/README.md`; check the tweeter's high-pass before the tweeter is connected
 3. Follow `docs/16_build_guide.md` — 10 phases, build log in `BUILD_LOG.md`
 4. 22 mm birch plywood, ~4 sheets per pair
 

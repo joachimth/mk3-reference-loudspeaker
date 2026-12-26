@@ -15,7 +15,7 @@ A DIY active 3-way reference loudspeaker, inspired by Genelec 8361, Dutch & Dutc
 | Tweeter | SB Acoustics SB26STAC-C000-4 in custom waveguide (below the midrange) |
 | Cabinet | 300 × 420 × 1180 mm, 22 mm birch plywood |
 | Front edges | R19 vertical roundovers |
-| Bass volume | ~75 L net sealed (below divider plate) |
+| Bass volume | ~65 L net sealed (below divider plate, DD-016) |
 | Mid chamber | ~13 L net sealed (top section; datasheet rec. 13 L) |
 | Bass / mid crossover | 200 Hz BW4 |
 | Mid / tweeter crossover | 1100 Hz LR4 |
@@ -397,15 +397,15 @@ See [assets/cad/README.md](assets/cad/README.md) for file provenance and notes.
 
 ## DSP
 
-MiniDSP 4×10 HD with pre-built XML config.
+MiniDSP 4×10 HD, or one older MiniDSP 2×4 per loudspeaker. Filter files for both are in [dsp-configs/](dsp-configs/README.md); **they have not been tried in a unit**.
 
 | Driver path | Filters |
 |---|---|
-| Woofer (×2) | Subsonic HP ~18 Hz LR2, Linkwitz Transform (39.0→28 Hz, Q 0.76→0.707), LP 200 Hz BW4, gain 0 dB |
+| Woofer (×2) | Subsonic HP 18 Hz BW2, Linkwitz Transform (41→28 Hz, Q 0.80→0.707; calculated for ~65 L, replace with the measured box), LP 200 Hz BW4, gain 0 dB |
 | Midrange | HP 200 Hz BW4, LP 1100 Hz LR4, gain -4.0 dB |
 | Tweeter | HP 1100 Hz LR4, gain -9.0 dB |
 
-**Pre-built config:** [dsp-configs/](dsp-configs/) — import `mk3-v9-200-1100-bw4-lr4.xml` via File → Import in MiniDSP plugin. See [dsp-configs/README.md](dsp-configs/README.md) for the full filter specification and biquad coefficients.
+**The older XML files must not be used:** they had no high-pass on the tweeter. See [dsp-configs/README.md](dsp-configs/README.md) for how the new files are put in and what to check before the tweeter is connected.
 
 ---
 

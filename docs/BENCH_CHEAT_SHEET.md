@@ -68,7 +68,7 @@
 ## DSP Chain (per channel)
 
 ```
-Input → Subsonic HP 18 Hz LR4 → Linkwitz Transform → Crossover → Output
+Input → Subsonic HP 18 Hz BW2 → Linkwitz Transform → Crossover → Output
 ```
 
 ### Linkwitz Transform (12SW in ~65 L sealed)
@@ -78,13 +78,9 @@ Input → Subsonic HP 18 Hz LR4 → Linkwitz Transform → Crossover → Output
 | Fc | ~42 Hz (DATS: Fs=23.3, Qts=0.46) | 28 Hz |
 | Qtc | ~0.88 (DATS-measured) | 0.707 |
 
-### Delay Estimates (for MiniDSP alignment)
+### Delays
 
-| Driver | Estimated delay | Notes |
-|---|---|---|
-| Woofer | 0 µs | Reference point |
-| Mid | ~0.4-0.6 ms | Acoustic center ~15-20 cm behind woofer |
-| Tweeter | ~0.2-0.4 ms | Waveguide mouth behind mid, but smaller depth |
+Not known. Start at 0 ms on every output; the earlier estimates contradicted each other.
 
 > Measure with REW timing reference for exact values.
 
@@ -97,7 +93,7 @@ Input → Subsonic HP 18 Hz LR4 → Linkwitz Transform → Crossover → Output
 - [x] **3. Measure T/S on 12SW** — DATS measured, break-in 10h complete: Fs=23.3, Qts=0.46
 - [ ] **4. Mock up magnet clearance** — cut cardboard templates from STEP, check opposed gap
 - [ ] **5. Full cabinet** — build, mount drivers, seal, wire series
-- [ ] **6. DSP load** — import `mk3-v9-200-1100-bw4-lr4.xml` → upload to MiniDSP
+- [ ] **6. DSP load** — follow `dsp-configs/minidsp-files/README.txt`. **Check the tweeter's high-pass (1100 Hz) before the tweeter is connected.** The old XML files had none: do not use them
 - [ ] **7. Nearfield measurements** — each driver individually with REW
 - [ ] **8. Gated measurements** — quasi-anechoic at 1 m, full system
 - [ ] **9. Iterate** — adjust delay, level, PEQ based on measured response
@@ -118,11 +114,10 @@ Input → Subsonic HP 18 Hz LR4 → Linkwitz Transform → Crossover → Output
 
 | Tool | Purpose |
 |---|---|
-| **MiniDSP 4×10 HD** | Active crossover, EQ, delay |
+| **MiniDSP 4×10 HD**, or an older 2×4 per loudspeaker | Active crossover, EQ, delay |
 | **REW** | Measurements, gating, distortion, timing |
 | **OpenSCAD + cad/** | Waveguide profile, cabinet model, STL export |
-| **dsp-configs/generate_minidsp_xml.py** | Regenerate MiniDSP XML (modify freq/gain/delay) |
-| **dsp-configs/generate_biquads.py** | Regenerate biquad coefficients |
+| **dsp-configs/generate_minidsp.py** | Write the MiniDSP files again (box as measured, other frequencies) |
 
 ---
 
@@ -137,7 +132,7 @@ Input → Subsonic HP 18 Hz LR4 → Linkwitz Transform → Crossover → Output
 | `docs/16_build_guide.md` | Assembly instructions |
 | `cad/` | All CAD files (cabinet, waveguide, braces) |
 | `simulations/` | Simulation scripts and outputs |
-| `dsp-configs/` | MiniDSP XML configs + generators |
+| `dsp-configs/` | MiniDSP files, generator and test |
 
 ---
 

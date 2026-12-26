@@ -18,7 +18,8 @@ Current design candidate:
 - 1100 Hz LR4 mid/tweeter crossover
 - 165 mm mid/tweeter c-c spacing (physical minimum with 18W faceplate, DD-016)
 - DSP gains: Woofer 0 dB (unity), Mid -4.0 dB, Tweeter -9.0 dB (W0/M-4/T-9)
-- See CHANGELOG v9, DD-016, DD-017
+- miniDSP filter files with a test, for the 4×10 HD and the older 2×4 (not tried in a unit)
+- See CHANGELOG v9, DD-016, DD-017, DD-018
 
 ## v8 — GRS 12SW-4HE woofer upgrade
 

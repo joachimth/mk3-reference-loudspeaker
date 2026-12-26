@@ -30,8 +30,9 @@ Grouped by area. The critical path to prototype is marked 🔴.
 ### DSP platform
 
 - [x] **MiniDSP 4×10 HD selected** as DSP platform.
-- [x] **MiniDSP XML config generated** — `dsp-configs/mk3-v9-200-1100-bw4-lr4.xml` (import via File → Import in MiniDSP plugin).
-- [ ] **Verify DSP config with measurement** — import XML, measure, adjust delays and EQ.
+- [x] **MiniDSP filter files written** — `dsp-configs/minidsp-files/`, for the 4×10 HD and the older 2×4. They replace XML files that had no tweeter high-pass.
+- [ ] **Try the files in a unit** — paste them, compare the plug-in's curves with `dsp-configs/README.md`, tweeter not connected.
+- [ ] **Verify DSP config with measurement** — measure, set delays and EQ, and write the files again with the measured box.
 
 ---
 

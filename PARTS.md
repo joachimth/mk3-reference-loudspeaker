@@ -71,17 +71,17 @@ Produkt: [Massiv bordplade i fyr — 25 mm × 62 × 242 cm](https://www.jemogfix
 
 ## Electronics / DSP
 
-**MiniDSP 4×10 HD** selected as DSP platform for initial prototyping. USB/optical in, 10 outputs, well-documented with REW export. Pre-built XML config available (see DSP Filter Plan below).
+**MiniDSP 4×10 HD** selected as DSP platform for initial prototyping. USB/optical in, 10 outputs, well-documented with REW export. Filter files are in `dsp-configs/minidsp-files/`, also for the older MiniDSP 2×4 (one unit per loudspeaker). Not tried in a unit.
 
 ## DSP Filter Plan (v9)
 
 | Driver path | Filters |
 |---|---|
-| Woofer (×2) | Subsonic HP ~18 Hz LR2, Linkwitz Transform (39.0→28 Hz, Q 0.76→0.707), LP 200 Hz BW4, gain 0 dB |
+| Woofer (×2) | Subsonic HP 18 Hz BW2, Linkwitz Transform (41→28 Hz, Q 0.80→0.707; calculated for ~65 L, replace with the measured box), LP 200 Hz BW4, gain 0 dB |
 | Midrange | HP 200 Hz BW4, LP 1100 Hz LR4, gain -4.0 dB |
 | Tweeter | HP 1100 Hz LR4, gain -9.0 dB |
 
-**Note:** 1100 Hz crossover frequency is **unconfirmed** — depends on SB26STAC distortion measurement in the waveguide. If distortion is too high, raise to 1300-1500 Hz. Pre-built MiniDSP XML config: `dsp-configs/mk3-v9-200-1100-bw4-lr4.xml`.
+**Note:** 1100 Hz crossover frequency is **unconfirmed** — depends on SB26STAC distortion measurement in the waveguide. If distortion is too high, raise to 1300-1500 Hz. Filter files: `dsp-configs/minidsp-files/`.
 
 ## Open Items
 
