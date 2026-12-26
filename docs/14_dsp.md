@@ -21,8 +21,9 @@ The DSP platform has not been finalized. Candidate approaches:
 
 | Platform | Notes |
 |---|---|
-| MiniDSP 2×4 HD | Common, affordable, good ecosystem, limited channels |
-| MiniDSP 4×10 HD | More channels, Dirac Live capable |
+| MiniDSP 2×4 (not HD) | 48 kHz, four outputs: one unit per loudspeaker. Files in `dsp-configs/` |
+| MiniDSP 2×4 HD | 96 kHz, four outputs, common, affordable |
+| MiniDSP 4×10 HD | 96 kHz, eight analogue and two digital outputs. Files in `dsp-configs/` |
 | Hypex FusionAmp FA123 | Integrated 3-channel amp + DSP in one module |
 | Hypex FusionAmp FA253 | Higher power 3-channel |
 | ADAU1452-based custom | Most flexible, requires firmware development |
@@ -56,8 +57,8 @@ Source → DSP input → [Bass LP filter] → Bass amplifier → Woofers (series
 
 | Filter | Value |
 |---|---|
-| Type | Butterworth 2nd order (or LR4) |
-| Frequency | ~20 Hz |
+| Type | Butterworth 2nd order (BW2) |
+| Frequency | 18 Hz |
 | Purpose | Protect woofers from infrasonic content |
 
 ### Midrange high-pass

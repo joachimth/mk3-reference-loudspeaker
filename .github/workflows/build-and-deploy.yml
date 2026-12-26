@@ -17,6 +17,7 @@ on:
       - 'SIMULATIONS.md'
       - 'README.md'
       - 'docs/**'
+      - 'dsp-configs/**'
       - 'assets/renders/**'
       - 'simulations/plots/**'
       - '.github/workflows/build-and-deploy.yml'
@@ -50,6 +51,9 @@ jobs:
       # ============================================================
       #  2. Run all simulation scripts
       # ============================================================
+      - name: Test the DSP files
+        run: python -m unittest discover -s dsp-configs
+
       - name: Run all simulations
         working-directory: simulations
         run: |
@@ -498,9 +502,9 @@ jobs:
           # CAD source files (.scad)
           mkdir -p _site/cad
           cp cad/*.scad _site/cad/ 2>/dev/null || true
-          # DSP configs (.xml + .py)
+          # DSP files
           mkdir -p _site/dsp-configs
-          cp dsp-configs/*.xml dsp-configs/*.py _site/dsp-configs/ 2>/dev/null || true
+          cp -r dsp-configs/minidsp-files dsp-configs/generate_minidsp.py _site/dsp-configs/
           # 3D reference files
           mkdir -p _site/assets/cad
           cp assets/cad/*.step assets/cad/*.STEP assets/cad/*.stp assets/cad/*.STP assets/cad/*.stl assets/cad/*.STL _site/assets/cad/ 2>/dev/null || true
@@ -550,7 +554,7 @@ jobs:
           ### Included files
           - CAD source files (cad/*.scad)
           - Datasheet references (assets/datasheets/*.md)
-          - DSP configs (dsp-configs/*.xml)
+          - miniDSP filter files (mk3-minidsp-files.zip), not tried in a unit
           - Cabinet drawings (assets/drawings/*.pdf)
           - 3D reference files (assets/cad/*.stp, *.stl)
 
@@ -559,11 +563,14 @@ jobs:
           )" \
             --latest
 
+          # One zip, so that the folder that names the unit follows every file
+          (cd dsp-configs/minidsp-files && zip -qr "$GITHUB_WORKSPACE/mk3-minidsp-files.zip" .)
+
           # Attach key files as release assets
           gh release upload "$NEXT_TAG" \
             cad/*.scad \
             assets/datasheets/*.md \
-            dsp-configs/*.xml \
+            mk3-minidsp-files.zip \
             assets/drawings/*.pdf \
             2>/dev/null || true
 

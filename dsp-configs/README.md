@@ -1,96 +1,71 @@
-# MiniDSP 4×10 HD Configurations for Mk3 Reference Loudspeaker
+# miniDSP files for the Mk3 v9
 
-This directory holds MiniDSP 4×10 HD XML configuration files for active DSP
-crossover / EQ on the Mk3 loudspeaker. Each XML file is a complete plugin
-configuration that can be loaded via MiniDSP's plugin software (File → Import).
+> **Not tried in any miniDSP, and no loudspeaker has been built or measured
+> with them.** The import format is from miniDSP's manuals, the filters are held
+> against their analogue formulas by a test, and the levels are from simulation.
 
-## Current Configs
+> **The XML files that lay here until 26 December 2026 must not be used.** Two of
+> them (`mk3-v9-200-1100-bw4-lr4.xml`, `mk3-sb26stac-200hz-bw4.xml`) have **no
+> high-pass on the tweeter** and no low-pass on the midrange: the tweeter gets
+> the whole bass and can be destroyed. All four have a wrong Linkwitz transform,
+> feedback coefficients with the wrong sign for a miniDSP, the right tweeter on
+> one of the 4×10 HD's digital outputs, and an XML form that no miniDSP document
+> describes. If you have a copy, delete it.
 
-| File | Crossover | Drivers | Status |
-|------|-----------|---------|--------|
-| `mk3-v9-200-1100-bw4-lr4.xml` | 200 Hz BW4 + 1100 Hz LR4 | 2×GRS 12SW-4HE → 18W/4424G00 → SB26STAC-C000-4 | ✅ **v9 design target** |
-| `mk2-mk3-transition-150-1100-lr4.xml` | 150 Hz LR4 + 1100 Hz LR4 | 2×GRS 12SW-4HE → 15W/4434G00 → SB26STAC-C000-4 | 🗄️ Transition config (pre-v9) |
-| *(add more as measurements refine)* | | | |
+## The files
 
-## Generator
+| Folder | Unit | Sample rate |
+|---|---|---|
+| `minidsp-files/4x10-HD-96kHz/` | miniDSP 4×10 HD | 96 kHz |
+| `minidsp-files/2x4-not-HD-48kHz/` | the older miniDSP 2×4 (no HD in its name) | 48 kHz |
 
-`generate_minidsp_xml.py` is a reusable generator supporting:
+**Take the folder for your unit.** A 96 kHz file in a 48 kHz unit puts the
+tweeter's high-pass at 550 Hz instead of 1100 Hz.
 
-- **3-way + push-push woofer** (mk3 v9 default)
-- **2-way** configs (--two-way)
-- Subsonic HP, Linkwitz Transform, variable sample rate
-- Per-channel gain/delay
-- Full MiniDSP 4×10 HD XML output (File → Import ready)
+Each folder has one file per driver: `woofer`, `mid` and `tweeter`. A file is the
+8 biquads of one output's crossover block (advanced mode, paste, Process).
+[`minidsp-files/README.txt`](minidsp-files/README.txt) says which output each one
+belongs to, what to type for the gain, and what to check **before the tweeter is
+connected**.
 
-Usage:
+An older 2×4 has four outputs, so a stereo pair needs one unit per loudspeaker.
+
+## What the filters are
+
+| Driver | Filters | Design level |
+|---|---|---|
+| Woofers (2, in series) | HP 18 Hz BW2, Linkwitz transform 41 Hz Q 0.80 → 28 Hz Q 0.707, LP 200 Hz BW4 | 0 dB |
+| Midrange | HP 200 Hz BW4, LP 1100 Hz LR4 | -4 dB |
+| Tweeter | HP 1100 Hz LR4 | -9 dB |
+
+The gains to type are 3 dB lower for all three (-3 / -7 / -12 dB): the transform
+lifts the deep bass, and without that room a loud bass note would clip.
+
+The 18 Hz filter stood as LR4, LR2 and BW2 in different documents. It is **BW2**
+here: 3 dB down at 18 Hz where the other two are 6 dB down, with less group delay
+than LR4, and it is what the design app calculates with. It protects less than
+LR4 far below 18 Hz (12 dB/oct instead of 24). `--subsonic-type lr4` changes it.
+
+## What is not known yet
+
+- **Delays.** All are 0 ms. Earlier documents gave the tweeter 0.12 ms, but the
+  dome sits behind the baffle in its waveguide, which points the other way. Only
+  a measurement on the finished loudspeaker can say.
+- **The box.** 41 Hz and Q 0.80 are calculated from datasheet values in ~65 L
+  (DD-016). The old files used 39.0 Hz and Q 0.76, which belong to the earlier
+  75 L. The first woofer that was measured gives a higher Q than its datasheet
+  (`simulations/DATS_FINDINGS.md`). Measure the finished box and write the files again.
+- **1100 Hz** still waits for the tweeter's distortion measurement.
+
+## Write the files again
+
 ```bash
-# Mk3 v9 (default)
-python generate_minidsp_xml.py > mk3-v9-custom.xml
-
-# Custom 3-way
-python generate_minidsp_xml.py \
-  --woofer-lp 200 --mid-hp 200 --mid-lp 1100 \
-  --tweeter-hp 1100 --tweeter-trim -9.0 \
-  --woofer-trim 0.0 --mid-trim -4.0
-
-# All options
-python generate_minidsp_xml.py --help
+python3 dsp-configs/generate_minidsp.py --box-fc 42 --box-q 0.88   # the box as measured
+python3 dsp-configs/generate_minidsp.py --help
+python3 -m unittest discover -s dsp-configs
 ```
 
-Biquad coefficients can also be generated stand-alone with `generate_biquads.py`.
-
-## v9 Sensitivity Balance
-
-| Driver | Sensitivity | DSP Trim | Net SPL |
-|--------|------------|----------|---------|
-| 2×GRS 12SW-4HE (push-push) | ~95 dB | 0.0 dB | **95 dB** |
-| ScanSpeak 18W/4424G00 | 91 dB | -4.0 dB | **87 dB** |
-| SB26STAC-C000-4 (waveguide) | 91.5 dB | -9.0 dB | **82.5 dB** |
-
-Gains are W0/M-4/T-9 (woofer at unity, mid and tweeter padded down). Net SPL
-values are pre-measurement estimates; final trims set from in-cabinet measurement.
-DSP correction is approximately ±1.3 dB.
-
-## Input → Output Mapping
-
-MiniDSP 4×10 HD has 2 input channels and 10 outputs. The config maps
-Input L → Out 0-4 (left speaker) and Input R → Out 5-9 (right speaker).
-
-### Left Speaker
-
-| Input | Output | Driver | Filters |
-|-------|--------|--------|---------|
-| CH1 (Left) | Out 0 → Woofer Top | GRS 12SW-4HE (series, 8Ω pair) | Sub HP 18 Hz LR4, LT 39→28 Hz Q0.76→0.707, LP 200 Hz BW4 |
-| CH1 (Left) | Out 1 → Woofer Bot | GRS 12SW-4HE (series, 8Ω pair) | Same as Out 0 |
-| CH1 (Left) | Out 2 → Mid | ScanSpeak 18W/4424G00 | HP 200 Hz BW4, LP 1100 Hz LR4 |
-| CH1 (Left) | Out 3 → Tweeter | SB26STAC-C000-4 (waveguide WG212) | HP 1100 Hz LR4, delay 120 µs |
-| CH1 (Left) | Out 4 | Spare | — |
-
-### Right Speaker
-
-| Input | Output | Driver | Filters |
-|-------|--------|--------|---------|
-| CH2 (Right) | Out 5 → Woofer Top | GRS 12SW-4HE | Same as Out 0 |
-| CH2 (Right) | Out 6 → Woofer Bot | GRS 12SW-4HE | Same as Out 1 |
-| CH2 (Right) | Out 7 → Mid | ScanSpeak 18W/4424G00 | Same as Out 2 |
-| CH2 (Right) | Out 8 → Tweeter | SB26STAC-C000-4 (waveguide WG212) | Same as Out 3 |
-| CH2 (Right) | Out 9 | Spare | — |
-
-## Wiring Notes
-
-- Two GRS 12SW-4HE woofers per speaker, wired in **series** → 8 Ω load.
-- Each woofer gets its own output channel with identical filters.
-  This allows DSP-based polarity flip or individual excursion limiting later.
-- Mid and tweeter are single drivers per channel (4 Ω each).
-- Delay on tweeter: 120 µs (~0.12 ms) to align acoustic centers with the
-  deeper woofer/mid cone plane. The WG212 waveguide recesses the tweeter
-  dome behind the baffle surface, requiring this delay for time alignment.
-
-## To Load on MiniDSP
-
-1. Open MiniDSP 4×10 HD plugin
-2. Connect to device
-3. File → Import → choose XML
-4. Upload to device
-5. Verify with pink noise + REW measurement
-6. Fine-tune delay and gain based on measured response
+Standard library only. A filter the script does not know, or a tweeter high-pass
+under 1000 Hz, is refused. The test reads the committed files, so it fails if a
+tweeter file has no high-pass; the build stops on it before anything is published.
+After files with other values are committed, change the test's figures with them.

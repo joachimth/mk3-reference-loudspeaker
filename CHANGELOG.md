@@ -4,6 +4,25 @@ All notable design changes for the Mk3 Reference Loudspeaker are documented here
 
 ## v9 (in progress) — 18W/4424G00 midrange, mid-over-waveguide layout
 
+### Fixed (26 December 2026)
+
+- **The miniDSP XML files are withdrawn. Do not use a copy, and do not take
+  them from the releases cad-r29 to cad-r36.** The two v9 files had no high-pass on the tweeter and no low-pass on the
+  midrange, because the generator left out a filter type it did not know. All
+  four also had a wrong Linkwitz transform and feedback signs, and the right
+  tweeter on a digital output.
+- **New filter files** in `dsp-configs/minidsp-files/`, for the 4×10 HD (96 kHz)
+  and the older 2×4 (48 kHz), with a test that every tweeter file has its
+  high-pass. Not tried in a unit.
+- **The Linkwitz transform starts from the current box**, ~65 L (41 Hz, Q 0.80).
+  The files and the DSP tables still had the earlier 75 L (39 Hz, Q 0.76). The
+  scripts in `simulations/` other than `phase_analysis.py` still have it.
+- **The woofers' 18 Hz high-pass is BW2.** Documents said LR4, LR2 and BW2.
+- **No delay is stated any more.** The tweeter's 0.12 ms was never measured.
+- **Phase and group delay calculated again** (`docs/12_phase_and_group_delay.md`):
+  the script had every 4th-order filter in twice. The woofer path is 16.5 ms at
+  20 Hz, not 51.
+
 ### Changed
 
 - **Midrange driver changed** from ScanSpeak 15W/4434G00 to **ScanSpeak
@@ -56,7 +75,7 @@ All notable design changes for the Mk3 Reference Loudspeaker are documented here
 - **Bass/mid crossover updated from 150 Hz LR4 to 200 Hz BW4**: BW4's +3 dB sum at crossover fills the dip that LR4 created where the woofer's sealed rolloff left a hole before the mid was fully online. 18W/4424G00 has 27.9 dB excursion headroom at 200 Hz (Xmax 4.5 mm @ 90 dB). 12SW ka=0.46 at 200 Hz (no directivity issues).
 - **DSP gains updated**: Woofer 0 dB (unity, avoids DAC headroom waste), Mid -4.0 dB, Tweeter -9.0 dB. Optimized against Harman in-room target at 0.1 dB resolution. Spreads: W-M=4.0, M-T=5.0. Post-DSP residual ±0.3 dB.
 - **Baffle step modeled from cabinet.scad**: side woofers D/2=190 mm (f_bs=287 Hz), front mid/tweeter W/2=160 mm (f_bs=341 Hz). All v9 simulation scripts import from `simulations/cabinet_params.py` which parses `cad/cabinet.scad` at runtime.
-- **DSP config**: `dsp-configs/mk3-v9-200-1100-bw4-lr4.xml` (renamed from mk3-v9-150-1100-lr4.xml).
+- **DSP config**: `dsp-configs/mk3-v9-200-1100-bw4-lr4.xml` (renamed from mk3-v9-150-1100-lr4.xml). *Withdrawn 26 Dec 2026, see above: do not use it.*
 
 ## v8 — GRS 12SW-4HE woofer upgrade
 

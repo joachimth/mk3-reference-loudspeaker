@@ -43,7 +43,7 @@ in any edits.
 │   ├── 16_build_guide.md
 │   └── 17_future_versions.md
 ├── DESIGN_REQUIREMENTS.md    # Acoustic + mechanical targets (the spec)
-├── DESIGN_DECISIONS.md       # Numbered decisions DD-001..DD-015 with rationale
+├── DESIGN_DECISIONS.md       # Numbered decisions DD-001..DD-018 with rationale
 ├── PARTS.md                  # Driver + materials list
 ├── SIMULATIONS.md            # Simulation work + assumptions (estimates, not measured)
 ├── MEASUREMENTS.md           # Measurement plan (not yet executed)
@@ -52,7 +52,7 @@ in any edits.
 ├── CHANGELOG.md              # Design change log, newest version first
 ├── REFERENCES.md             # Books, researchers, software
 ├── LICENSE                   # MIT
-└── dsp-configs/              # MiniDSP 4×10 HD XML configs + generator
+└── dsp-configs/              # miniDSP filter files (4×10 HD, 2×4), generator + test
 ```
 
 ## The two key conventions
@@ -118,7 +118,9 @@ other.
 
 ## Development workflow
 
-There is nothing to build, lint, or run. The workflow is purely editorial:
+The workflow is mostly editorial. The one test is `python3 -m unittest discover -s
+dsp-configs`: run it after any change to a crossover, a level or a DSP file.
+Never hand out a DSP file that the generator did not write.
 
 1. Make the documentation change.
 2. Propagate any spec change to every file that repeats it (see the spec table above).

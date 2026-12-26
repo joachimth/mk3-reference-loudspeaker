@@ -359,9 +359,38 @@ above, bass volume below). Mid/tweeter c-c becomes 165 mm.
 
 ## Consequence
 
-- DSP XML config updated: `dsp-configs/mk3-v9-200-1100-bw4-lr4.xml`
+- DSP files: `dsp-configs/minidsp-files/` (the XML file first written for this
+  decision, `mk3-v9-200-1100-bw4-lr4.xml`, had no tweeter high-pass and is withdrawn)
 - Baffle step per-driver: side woofers D/2 = 190 mm, front mid/tweeter
   W/2 = 160 mm (from `simulations/cabinet_params.py`)
 - DD-007 (300 mm cabinet width) and DD-008 (R50 roundovers) are superseded
   for the current design; retained as historical record.
 - DD-014 (1100 Hz LR4 mid/tweeter) remains in effect.
+
+---
+
+# DD-018 - DSP files from one tested generator, 18 Hz BW2 for the woofers
+
+## Decision
+
+The XML files in `dsp-configs/` are withdrawn. The filters are written by
+`dsp-configs/generate_minidsp.py` as text for the plug-in's crossover block, for the
+miniDSP 4×10 HD (96 kHz) and the older 2×4 (48 kHz). The woofers' protective
+high-pass is 18 Hz **BW2**. The Linkwitz transform starts from the calculated
+~65 L box of DD-016 (41 Hz, Q 0.80). No delay is stated.
+
+## Reasoning
+
+- Two of the XML files had no high-pass on the tweeter: the generator skipped a
+  filter type it did not know. The new one refuses it, and a test reads the files.
+- The documents gave the 18 Hz filter as LR4, LR2 and BW2. BW2 costs 3 dB at 18 Hz
+  where the others cost 6 dB, with less group delay than LR4. It protects less far
+  below 18 Hz.
+- The delays in the documents contradicted each other, and none was measured.
+
+## Consequence
+
+- The files have not been tried in a miniDSP. The first check is the tweeter
+  output's high-pass, with the tweeter not connected.
+- All outputs are turned down alike, so that the transform's bass lift does not clip.
+- When the finished box is measured, the files are written again with its values.

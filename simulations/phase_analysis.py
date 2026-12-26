@@ -9,11 +9,12 @@ Shows:
   1. Phase response per driver path
   2. Group delay per driver path  
   3. Summed phase coherence at crossover points
-  4. Excess group delay from cascaded filters (woofer: 4 filters deep!)
+  4. Excess group delay from cascaded filters (woofer: 4 biquads)
 
-The woofer path in particular deserves scrutiny: Sub HP 18 LR4 × 2 +
-LT 39→28 Hz + LP 200 BW4 × 2 = 6 biquad stages in series. That's a
-lot of phase shift accumulating at the bottom end.
+The woofer path is HP 18 BW2 + LT 41→28 Hz + LP 200 BW4 = 4 biquads, as
+dsp-configs/generate_minidsp.py writes them. Until 26 Dec 2026 this script put
+every 4th-order filter in the chain twice (8th order), and the group delays it
+gave were about twice too long.
 
 Output: simulations/plots/phase_analysis.png
 """
@@ -118,11 +119,11 @@ def linkwitz_riley_2nd_tf(fc, lp=True):
             return s**2 / (s**2 + s/0.7071 + 1.0)
     return response
 
-def sub_hp_18_lr4_tf():
-    """18 Hz LR4 highpass."""
-    return linkwitz_riley_4th_tf(18.0, lp=False)
+def sub_hp_18_tf():
+    """18 Hz BW2 highpass."""
+    return butterworth_2nd_tf(18.0, lp=False)
 
-def lt_tf(f0=39.0, f1=28.0, Q0=0.76, Q1=0.707):
+def lt_tf(f0=41.0, f1=28.0, Q0=0.80, Q1=0.707):
     """Linkwitz Transform from (f0, Q0) to (f1, Q1).
     
     H(s) = (s^2 + s·ω0/Q0 + ω0²) / (s^2 + s·ω1/Q1 + ω1²)
@@ -144,46 +145,34 @@ def lt_tf(f0=39.0, f1=28.0, Q0=0.76, Q1=0.707):
 # ============================================================
 
 # Woofer path: 12SW × 2 in sealed + baffle step + filters
-# H_w(s) = Sub HP18-LR4 × Sub HP18-LR4 × LT × LP200-BW4 × LP200-BW4
-woofer_hp1 = sub_hp_18_lr4_tf()
-woofer_hp2 = sub_hp_18_lr4_tf()  # second LR4 stage
+# H_w(s) = Sub HP18-BW2 × LT × LP200-BW4
+woofer_hp = sub_hp_18_tf()
 woofer_lt = lt_tf()
-woofer_lp1 = butterworth_4th_tf(200.0, lp=True)
-woofer_lp2 = butterworth_4th_tf(200.0, lp=True)  # second BW4 stage
+woofer_lp = butterworth_4th_tf(200.0, lp=True)
 
 def woofer_path_tf(freqs):
     H = np.ones_like(freqs, dtype=complex)
-    H *= woofer_hp1(freqs)
-    H *= woofer_hp2(freqs)
+    H *= woofer_hp(freqs)
     H *= woofer_lt(freqs)
-    H *= woofer_lp1(freqs)
-    H *= woofer_lp2(freqs)
+    H *= woofer_lp(freqs)
     return H
 
-# Mid path: HP200-BW4 × HP200-BW4 × LP1100-LR4 × LP1100-LR4
-mid_hp1 = butterworth_4th_tf(200.0, lp=False)
-mid_hp2 = butterworth_4th_tf(200.0, lp=False)
-mid_lp1 = linkwitz_riley_4th_tf(1100.0, lp=True)
-mid_lp2 = linkwitz_riley_4th_tf(1100.0, lp=True)
+# Mid path: HP200-BW4 × LP1100-LR4
+mid_hp = butterworth_4th_tf(200.0, lp=False)
+mid_lp = linkwitz_riley_4th_tf(1100.0, lp=True)
 
 def mid_path_tf(freqs):
     H = np.ones_like(freqs, dtype=complex)
-    H *= mid_hp1(freqs)
-    H *= mid_hp2(freqs)
-    H *= mid_lp1(freqs)
-    H *= mid_lp2(freqs)
+    H *= mid_hp(freqs)
+    H *= mid_lp(freqs)
     return H
 
-# Tweeter path: HP1100-LR4 × HP1100-LR4 + 120 µs delay
-tweeter_hp1 = linkwitz_riley_4th_tf(1100.0, lp=False)
-tweeter_hp2 = linkwitz_riley_4th_tf(1100.0, lp=False)
+# Tweeter path: HP1100-LR4. No delay: it is not known before a measurement.
+tweeter_hp = linkwitz_riley_4th_tf(1100.0, lp=False)
 
 def tweeter_path_tf(freqs):
     H = np.ones_like(freqs, dtype=complex)
-    H *= tweeter_hp1(freqs)
-    H *= tweeter_hp2(freqs)
-    # 120 µs delay = phase shift of -2π·f·120e-6
-    H *= np.exp(-2j * np.pi * freqs * 120e-6)
+    H *= tweeter_hp(freqs)
     return H
 
 # ============================================================
@@ -230,7 +219,7 @@ idx_200 = np.argmin(np.abs(f - 200))
 idx_1100 = np.argmin(np.abs(f - 1100))
 
 phase_diff_wm_200 = np.rad2deg(phi_w[idx_200] - phi_m[idx_200])
-phase_diff_mt_1100 = np.rad2deg(phi_m[idx_1100] - phi_t[idx_1100])
+phase_diff_mt_1100 = (np.rad2deg(phi_m[idx_1100] - phi_t[idx_1100]) + 180) % 360 - 180  # -180..180
 
 # ============================================================
 #  Print summary
@@ -239,7 +228,6 @@ print("=" * 70)
 print("Mk3 v9 — Phase & Group Delay Analysis")
 print("=" * 70)
 print(f"\nCrossover: 200 Hz BW4 (woofer-mid) | 1100 Hz LR4 (mid-tweeter)")
-print(f"Tweeter delay: 120 µs (waveguide depth compensation)")
 print(f"\n--- Phase at crossover points ---")
 print(f"200 Hz:    φ_woofer={np.rad2deg(phi_w[idx_200]):.1f}°  φ_mid={np.rad2deg(phi_m[idx_200]):.1f}°  Δ={phase_diff_wm_200:.1f}°")
 print(f"1100 Hz:   φ_mid={np.rad2deg(phi_m[idx_1100]):.1f}°  φ_tweeter={np.rad2deg(phi_t[idx_1100]):.1f}°  Δ={phase_diff_mt_1100:.1f}°")
@@ -250,9 +238,9 @@ for name, gd in [("Woofer", gd_w), ("Mid", gd_m), ("Tweeter", gd_t), ("System", 
     vals = [gd[np.argmin(np.abs(f - x))] * 1000 for x in [20, 50, 200, 500, 1000, 5000]]
     print(f"{name:<12s} {vals[0]:>8.2f} {vals[1]:>8.2f} {vals[2]:>8.2f} {vals[3]:>8.2f} {vals[4]:>8.2f} {vals[5]:>8.2f}")
 
-# Excess group delay at 20 Hz (woofer path has 4 filter stages in series)
+# Excess group delay at 20 Hz (woofer path has 4 biquads in series)
 print(f"\n--- Excess group delay analysis ---")
-print(f"Woofer path filter chain: HP18-LR4 × 2 + LT 39→28 Hz + LP200-BW4 × 2 = 6 biquads")
+print(f"Woofer path filter chain: HP18-BW2 + LT 41→28 Hz + LP200-BW4 = 4 biquads")
 print(f"  20 Hz group delay: {gd_w[np.argmin(np.abs(f-20))]*1000:.1f} ms")
 print(f"  30 Hz group delay: {gd_w[np.argmin(np.abs(f-30))]*1000:.1f} ms")
 print(f"  50 Hz group delay: {gd_w[np.argmin(np.abs(f-50))]*1000:.1f} ms")
@@ -270,7 +258,7 @@ print(f"  Excess over sealed rolloff @30 Hz: {excess_30*1000:.1f} ms")
 # ============================================================
 #  Plot
 # ============================================================
-fig, axes = plt.subplots(4, 1, figsize=(16, 18), sharex=True)
+fig, axes = plt.subplots(4, 1, figsize=(16, 18))
 
 colors = {"Woofer": "#dc2626", "Mid": "#059669", "Tweeter": "#2563eb", "System": "#7c3aed"}
 
@@ -291,7 +279,8 @@ ax.set_ylabel("Phase [°]")
 ax.set_title("Unwrapped Phase Response — Mk3 v9 DSP Filter Chain", fontsize=13, fontweight="bold")
 ax.legend(fontsize=9, loc="upper left")
 ax.grid(True, which="both", alpha=0.2)
-ax.set_ylim(-1800, 200)  # Woofer accumulates lots of phase
+ax.set_ylim(-800, 200)
+ax.set_xlim(8, 22000)
 
 # Panel 2: Group delay
 ax = axes[1]
@@ -307,14 +296,15 @@ ax.set_title("Group Delay — Each path sees different filter depth", fontsize=1
 ax.legend(fontsize=9, loc="upper right")
 ax.grid(True, which="both", alpha=0.2)
 ax.set_ylim(0, 25)
+ax.set_xlim(8, 22000)
 
 # Panel 3: Woofer path filter stage breakdown
 ax = axes[2]
 # Compute individual stage group delays
 H_stages = {}
-H_stages["HP 18 LR4 ×2"] = woofer_hp1(f) * woofer_hp2(f)
-H_stages["LT 39→28 Hz"] = woofer_lt(f)
-H_stages["LP 200 BW4 ×2"] = woofer_lp1(f) * woofer_lp2(f)
+H_stages["HP 18 BW2"] = woofer_hp(f)
+H_stages["LT 41→28 Hz"] = woofer_lt(f)
+H_stages["LP 200 BW4"] = woofer_lp(f)
 
 total_gd = np.zeros_like(f)
 for name, H_stage in H_stages.items():
@@ -329,7 +319,7 @@ ax.set_ylabel("Group delay per stage [ms]")
 ax.set_title("Woofer path — Group Delay Breakdown by Filter Stage", fontsize=13, fontweight="bold")
 ax.legend(fontsize=9, loc="upper right")
 ax.grid(True, which="both", alpha=0.2)
-ax.set_ylim(0, 20)
+ax.set_ylim(-3, 20)
 ax.set_xlim(8, 22000)
 
 # Panel 4: 1100 Hz crossover phase coherence zoom
@@ -337,8 +327,8 @@ ax = axes[3]
 # Zoom region around mid-tweeter crossover
 zoom_f = f[(f > 500) & (f < 4000)]
 idx_zoom = np.where((f > 500) & (f < 4000))[0]
-ax.plot(zoom_f, np.rad2deg(phi_m[idx_zoom]), lw=2.5, color=colors["Mid"], label="Mid path (HP 200 BW4 ×2 + LP 1100 LR4 ×2)")
-ax.plot(zoom_f, np.rad2deg(phi_t[idx_zoom]), lw=2.5, color=colors["Tweeter"], label="Tweeter path (HP 1100 LR4 ×2 + 120 µs delay)")
+ax.plot(zoom_f, np.rad2deg(phi_m[idx_zoom]), lw=2.5, color=colors["Mid"], label="Mid path (HP 200 BW4 + LP 1100 LR4)")
+ax.plot(zoom_f, np.rad2deg(phi_t[idx_zoom]), lw=2.5, color=colors["Tweeter"], label="Tweeter path (HP 1100 LR4)")
 ax.plot(zoom_f, np.rad2deg(phi_sum[idx_zoom]), lw=3, color=colors["System"], label="System sum")
 ax.axvline(1100, color="0.5", ls=":", lw=1.5, alpha=0.7)
 # Annotate phase difference
@@ -347,7 +337,7 @@ ty_mid = np.rad2deg(phi_m[idx_1100])
 ty_tw = np.rad2deg(phi_t[idx_1100])
 ax.annotate(f"Δφ = {phase_diff_mt_1100:.1f}°",
             xy=(tx, (ty_mid+ty_tw)/2),
-            xytext=(tx*0.65, ty_mid-200),
+            xytext=(tx*0.65, (ty_mid+ty_tw)/2),
             fontsize=11, fontweight="bold",
             arrowprops=dict(arrowstyle="->", color="0.4", lw=1.5))
 ax.set_ylabel("Phase [°]")

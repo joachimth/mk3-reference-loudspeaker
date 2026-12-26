@@ -11,7 +11,7 @@
 | **Push-push woofers** | LÅST | 2× GRS 12SW-4HE, side-mounted, 65 L shared sealed chamber. |
 | **Waveguide** | VERIFICERET | Throat 32mm ✅, recess ØD 43mm ✅ (caliper 25/7). Waveguide.scad opdateret. Mockup printet og impedans-målt. |
 | **Crossover frekvenser** | LÅST | 200 Hz BW4 + 1100 Hz LR4. Bekræftet optimal (175 Hz testet og afvist). |
-| **DSP config** | KLAR | `mk3-sb26stac-200hz-bw4.xml`. Gains W0/M-4/T-9. Subsonic 18 Hz LR4. |
+| **DSP config** | TRUKKET TILBAGE | Filen manglede højpas på diskanten og må ikke bruges (rettet 26. december 2026). Nye filer: `dsp-configs/minidsp-files/`. |
 | **BOM v9** | KLAR | ~EUR 800/pair aktivt. Alle driverpartnumre, tilbehør, dæmpematerialer. |
 | **Bench cheat sheet** | KLAR | `docs/BENCH_CHEAT_SHEET.md` med byggeprocedure og mål. |
 | **CI/CD** | GRØN | cad-r32 udgivet. 12 sims → STL → 34 renders → cut SVGs → deploy. Auto-release aktiveret. |
@@ -80,7 +80,7 @@ Næste 5h break-in blok giver ~3 Hz Fs-forbedring (5→10h). Derefter aftager ud
 |---|---|---|---|
 | 1 | **18W break-in færdiggør** (15h + 20h måling) | 1 døgn | Start når du er hjemme. Re-mål DATS efter hver session. |
 | 2 | **Mål anden GRS 12SW** | 15 min | Skal matche første (Qts indenfor ±0.03 for push-push). |
-| 3 | **Opdater DSP biquads** med endelige DATS-værdier | 1 time | Script: `generate_minidsp_xml.py`. |
+| 3 | **Opdater DSP biquads** med endelige DATS-værdier | 1 time | Script: `dsp-configs/generate_minidsp.py --box-fc … --box-q …`. |
 | 4 | **SB26STAC distortion test** ved 1100 Hz | 30 min | Bekræft at krydset er sikkert. |
 
 ### 🟡 Prototype-byg
@@ -118,5 +118,5 @@ Næste 5h break-in blok giver ~3 Hz Fs-forbedring (5→10h). Derefter aftager ud
 | `cad/cabinet.scad` | Cabinet source of truth |
 | `assets/datasheets/` | Datasheets + STEP |
 | `simulations/DATS_FINDINGS.md` | DATS resultater |
-| `dsp/mk3-sb26stac-200hz-bw4.xml` | DSP config |
+| `dsp-configs/minidsp-files/` | DSP-filer |
 | `docs/BENCH_CHEAT_SHEET.md` | Værkstedsprocedure |
