@@ -32,8 +32,8 @@ All notable design changes for the Mk3 Reference Loudspeaker are documented here
 
 ### Fixed (26 December 2026)
 
-- **The miniDSP XML files are withdrawn. Do not use a copy, and do not take
-  them from the releases cad-r29 to cad-r36.** The two v9 files had no high-pass on the tweeter and no low-pass on the
+- **The miniDSP XML files are withdrawn. Do not use a copy.** They were deleted
+  from the releases cad-r29 to cad-r36 the same day. The two v9 files had no high-pass on the tweeter and no low-pass on the
   midrange, because the generator left out a filter type it did not know. All
   four also had a wrong Linkwitz transform and feedback signs, and the right
   tweeter on a digital output.
