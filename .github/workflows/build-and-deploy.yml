@@ -556,7 +556,6 @@ jobs:
           - Datasheet references (assets/datasheets/*.md)
           - miniDSP filter files (mk3-minidsp-files.zip), not tried in a unit
           - Cabinet drawings (assets/drawings/*.pdf)
-          - 3D reference files (assets/cad/*.stp, *.stl)
 
           Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)
           EOF
@@ -572,11 +571,6 @@ jobs:
             assets/datasheets/*.md \
             mk3-minidsp-files.zip \
             assets/drawings/*.pdf \
-            2>/dev/null || true
-
-          # Attach 3D reference files (may be large)
-          gh release upload "$NEXT_TAG" \
-            assets/cad/*.stp assets/cad/*.STEP assets/cad/*.stl assets/cad/*.STL \
             2>/dev/null || true
 
           echo "Created release $NEXT_TAG"

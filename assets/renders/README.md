@@ -13,4 +13,4 @@ workflow on every push that changes a `.scad` file.
 | `cabinet_cutaway.png` | Cabinet — cutaway showing mid chamber + bracing |
 | `cabinet_assembly.png` | Assembly view — waveguide seated in baffle |
 
-For downloadable STL files, see the [latest GitHub Release](../../releases/latest).
+STL files are in [`cad/exports/`](../../cad/exports/). They are not attached to the releases.
