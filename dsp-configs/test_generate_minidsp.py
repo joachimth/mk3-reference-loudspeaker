@@ -146,8 +146,7 @@ class TheOldFiles(unittest.TestCase):
         self.assertEqual([p for p in tracked if p.startswith("dsp") and p.endswith(".xml") and (root / p).exists()], [])
         old = re.compile(r"mk[23][\w-]*\.xml|generate_minidsp_xml|generate_biquads")
         # Where the withdrawal itself is told.
-        told = {"CHANGELOG.md", "DESIGN_DECISIONS.md", "dsp-configs/README.md", "dsp-configs/test_generate_minidsp.py",
-                ".github/workflows/delete-old-dsp-files.yml"}
+        told = {"CHANGELOG.md", "DESIGN_DECISIONS.md", "dsp-configs/README.md", "dsp-configs/test_generate_minidsp.py"}
         hits = [p for p in tracked if p.endswith((".md", ".py", ".yml", ".html")) and p not in told
                 and (root / p).exists() and old.search((root / p).read_text())]
         self.assertEqual(hits, [])
