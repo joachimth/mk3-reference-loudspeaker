@@ -126,9 +126,9 @@ The waveguide may introduce small peaks or irregularities in the on-axis respons
 
 ### Bass shelf (Linkwitz Transform)
 
-To extend the bass response below the natural sealed rolloff frequency (Fc ~39 Hz), a Linkwitz Transform is applied (target Fc 28 Hz, Qtc 0.707). This trades excursion headroom for deeper extension.
+To extend the bass response below the natural sealed rolloff frequency (Fc ~36 Hz), a Linkwitz Transform is applied (target Fc 28 Hz, Qtc 0.707). This trades excursion headroom for deeper extension.
 
-The amount of bass extension will be determined from measurements and the excursion limits of the GRS 12SW-4HE woofers (12.5 mm Xmax, Klippel verified) at maximum listening level.
+The amount of bass extension will be determined from measurements and the excursion limits of the GRS 12SW-4HE woofers (12.5 mm Xmax) at maximum listening level.
 
 ---
 
@@ -160,7 +160,7 @@ SB26STAC-C000-4 has a rated sensitivity of 91.5 dB / 2.83V / 1m; in the
 waveguide it gains 2-3 dB of acoustic loading. The ScanSpeak 18W/4424G00
 midrange is 91 dB. The GRS 12SW-4HE pair in push-push has high effective
 sensitivity at low frequencies due to the large combined Sd. The exact trims
-are finalized from measurement. DSP correction is approximately ±1.3 dB.
+are finalized from measurement. DSP correction is approximately ±1.4 dB.
 
 ---
 

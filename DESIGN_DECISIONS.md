@@ -110,6 +110,8 @@ The vertical c-c spacing to the tweeter/waveguide remains a critical design cons
 
 # DD-007 - Select 300 mm cabinet width
 
+> Superseded: the cabinet is 320 mm wide (DD-017, DD-019).
+
 ## Decision
 
 Use a 300 mm wide front baffle.
@@ -129,6 +131,8 @@ The 300 mm width is the best current compromise between:
 ---
 
 # DD-008 - Use R50 vertical front roundovers
+
+> Superseded: the roundovers are R19 (DD-017).
 
 ## Decision
 
@@ -247,6 +251,8 @@ The midrange low-pass and tweeter high-pass are both 1100 Hz LR4.
 
 # DD-015 - Upgrade woofer to GRS 12SW-4HE
 
+> Volume, woofer cutout and magnet gap are superseded by DD-019.
+
 ## Decision
 
 Replace the GRS 8SW-4HE-8 (8") with the **GRS 12SW-4HE (12" high excursion)** as
@@ -288,6 +294,8 @@ bass/mid crossover are all retained. Only the woofer driver and bass volume chan
   historical comparison driver.
 
 # DD-016 - ScanSpeak 18W/4424G00 midrange, mid-over-waveguide layout
+
+> The bass volume (~65 L) is superseded by DD-019.
 
 ## Decision
 
@@ -333,6 +341,8 @@ above, bass volume below). Mid/tweeter c-c becomes 165 mm.
 
 # DD-017 - 200 Hz BW4 bass/mid crossover + 320 mm cabinet width (v9)
 
+> The depth and the magnet clearances are superseded by DD-019.
+
 ## Decision
 
 1. Change the bass/mid crossover from **150 Hz LR4** to **200 Hz BW4**
@@ -371,6 +381,8 @@ above, bass volume below). Mid/tweeter c-c becomes 165 mm.
 
 # DD-018 - DSP files from one tested generator, 18 Hz BW2 for the woofers
 
+> The box the transform starts from (~65 L, 41 Hz, Q 0.80) is superseded by DD-019: ~93.5 L, 36.3 Hz, Q 0.71.
+
 ## Decision
 
 The XML files in `dsp-configs/` are withdrawn. The filters are written by
@@ -394,3 +406,38 @@ high-pass is 18 Hz **BW2**. The Linkwitz transform starts from the calculated
   output's high-pass, with the tweeter not connected.
 - All outputs are turned down alike, so that the transform's bass lift does not clip.
 - When the finished box is measured, the files are written again with its values.
+
+---
+
+# DD-019 - One cabinet: 320 × 420 × 1180 mm
+
+## Decision
+
+The cabinet is **320 mm wide, 420 mm deep and 1180 mm high** outside, in 22 mm
+birch plywood with R19 front roundovers. The width is the project owner's choice.
+Drawings, CAD, simulations, DSP files and documents all use it. The net bass volume
+is ~93.5 L and the net midrange chamber ~11 L, as calculated by `cad/cabinet.scad`.
+
+## Reasoning
+
+- The CAD and the drawings were 300 × 420 mm, the documents 320 × 380 mm. A
+  cabinet cut from one would not have matched the filters made for the other.
+- **Width:** the GRS 12SW-4HE is 148 mm deep behind its flange. At 300 mm the
+  magnets are ~4 mm apart, at 320 mm ~24 mm, which leaves room for tolerances and
+  for the coupling block.
+- **Depth and height** are kept from the CAD. They give ~93.5 L net, where the two
+  woofers reach Qtc ~0.71 and Fc ~36 Hz by datasheet values, so the Linkwitz
+  transform mainly moves the frequency and lifts less than from a smaller box.
+- **Height** also carries the driver positions: the tweeter's centre stands ~900 mm above
+  the floor, close to a seated ear.
+- **Woofer hole:** Ø282 mm with a Ø295 mm bolt circle, from the manufacturer's
+  drawing.
+
+## Consequence
+
+- Drawings, models and cut lists in releases up to cad-r38 must not be used, nor
+  the DSP files in them.
+- `cad/cabinet_v2.scad` and the 12 mm cut plan are withdrawn. `baffel_insert_1.scad`
+  does not fit this cabinet.
+- All volumes and alignments are calculated. Measure the drivers before cutting, and
+  the finished box before the transform is final.

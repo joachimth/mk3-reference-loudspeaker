@@ -33,14 +33,15 @@ DRAWING_INFO = [
     ("cut_list",           "Cut List",            "Overview",  "All panels with dimensions and quantities"),
     ("front_baffle",       "Front Baffle",        "Overview",  "Full baffle with mid + waveguide cutouts and pilot holes"),
     ("side_panel",         "Side Panel",          "Overview",  "Side panel with woofer cutout and shelf brace positions"),
-    ("panel_front_baffle", "Front Baffle",        "Per Panel", "Cut drawing: R19 edges, mid + waveguide cutouts"),
-    ("panel_back",         "Back Panel",          "Per Panel", "Cut drawing: square edges, no cutouts"),
-    ("panel_side_left",    "Side Panel L",        "Per Panel", "Cut drawing: woofer on left face"),
-    ("panel_side_right",   "Side Panel R",        "Per Panel", "Cut drawing: woofer on right face (opposed)"),
-    ("panel_top",          "Top Panel",           "Per Panel", "Cut drawing: R19 front edge"),
-    ("panel_bottom",       "Bottom Panel",        "Per Panel", "Cut drawing: R19 front edge"),
-    ("panel_divider",      "Divider Plate",       "Per Panel", "Cut drawing: tilted 19° in cabinet"),
-    ("panel_shelf_brace",  "Shelf Brace ×3",      "Per Panel", "Cut drawing: ring shelf, 3 pieces at z=160/330/730"),
+    ("panel_front_baffle", "Front Baffle",        "Per Panel", "Cut drawing: rounded vertical edges, mid + waveguide cutouts"),
+    ("panel_back",         "Back Panel",          "Per Panel", "Cut drawing: fits inside, between the sides"),
+    ("panel_side_left",    "Side Panel L",        "Per Panel", "Cut drawing: woofer cutout, left side"),
+    ("panel_side_right",   "Side Panel R",        "Per Panel", "Cut drawing: woofer cutout, right side (mirrored)"),
+    ("panel_top",          "Top Panel",           "Per Panel", "Cut drawing: fits between the sides"),
+    ("panel_bottom",       "Bottom Panel",        "Per Panel", "Cut drawing: fits between the sides"),
+    ("panel_divider",      "Divider Plate",       "Per Panel", "Cut drawing: tilted in the cabinet, both ends bevelled"),
+    ("panel_shelf_brace",  "Shelf Brace ×3",      "Per Panel", "Cut drawing: ring shelf, 3 pieces"),
+    ("panel_woofer_brace", "Woofer Brace Bars ×2","Per Panel", "Cut drawing: two bars at the woofer line"),
     ("pine_cutplan",       "Pine Board Cut Plan", "Alt. Material", "5× 25×620×2420 mm massiv fyr (Jem & Fix) — ET PAR (venstre + højre)"),
 ]
 
@@ -66,6 +67,54 @@ def _parse_list(text, name):
         if m:
             return [float(x.strip()) for x in m.group(1).split(",")]
     return None
+
+
+def _mid_magnet_start(mid):
+    """Depth behind the flange front where the midrange magnet begins [mm]."""
+    m = re.search(r"^\s*magnet_start_z\s*=\s*-\s*([0-9.]+)\s*;", mid, re.M)
+    return float(m.group(1))
+
+
+def _wg_front_z(wg):
+    """z of the flange front in the waveguide's own frame (throat at 0)."""
+    return (_parse_var(wg, "D_os") + _parse_var(wg, "Lr")
+            + _parse_var(wg, "protrusion") - _parse_var(wg, "flange_thick"))
+
+
+def _wg_bore_r(wg, z, theta_name):
+    """Bore radius at depth z: the same profile as prof_r() in waveguide.scad."""
+    rt = _parse_var(wg, "throat_d") / 2
+    d_os, l_r = _parse_var(wg, "D_os"), _parse_var(wg, "Lr")
+    tan = math.tan(math.radians(_parse_var(wg, theta_name)))
+    if z <= d_os:
+        return math.hypot(rt, z * tan)
+    r_e = math.hypot(rt, d_os * tan)
+    a0 = math.atan(d_os * tan ** 2 / r_e)
+    roll = l_r / (1 - math.sin(a0))
+    return r_e + roll * (math.cos(a0)
+                         - math.cos(math.asin(min(1, math.sin(a0) + (z - d_os) / roll))))
+
+
+def panel_sizes(p, wall=None):
+    """Finished panel sizes (width, height) for one way of joining the box.
+
+    The front covers the whole front. The sides stand behind it and run the
+    full height. Top, bottom and back fit between the sides, and the back
+    between top and bottom. The box inside is then W, D and H less two walls.
+    """
+    t = p["wall"] if wall is None else wall
+    w_in, d_in, h_in = p["W"] - 2 * t, p["D"] - 2 * t, p["H"] - 2 * t
+    tilt = math.radians(p["divider_tilt"])
+    slope = d_in / math.cos(tilt)
+    return {
+        "front": (p["W"], p["H"]),
+        "side": (p["D"] - t, p["H"]),
+        "top": (w_in, p["D"] - t),
+        "back": (w_in, h_in),
+        "shelf": (w_in, d_in),
+        "divider": (w_in, slope),
+        "divider_blank": (w_in, slope + t * math.tan(tilt)),
+    }
 
 
 def load_params():
@@ -121,6 +170,27 @@ def load_params():
     p["shelf_zs"] = _parse_list(cab, "shelf_zs") or [160, 330, 730]
     p["shelf_rim"] = _parse_var(cab, "shelf_rim") or 45
     p["divider_tilt"] = _parse_var(cab, "divider_tilt") or 19
+    p["divider_mid_clear"] = _parse_var(cab, "divider_mid_clear")
+    for k in ("brace_bar_d", "brace_bar_t", "brace_bar_end", "brace_bar_run"):
+        p[k] = _parse_var(cab, k)
+
+    # Midrange basket, for the divider's front edge (mid_basket_r_at in midrange.scad)
+    r_cut = _parse_var(mid, "udskaering_dia") / 2
+    r_mag = _parse_var(mid, "magnet_dia") / 2
+    z_mag = _mid_magnet_start(mid)
+    t = (p["wall"] - p["mid_flange_t"]) / (z_mag - p["mid_flange_t"])
+    basket_r = r_cut + (r_mag - r_cut) * min(max(t, 0.0), 1.0)
+    p["divider_front_z"] = p["mid_z"] - basket_r - p["divider_mid_clear"]
+
+    # Waveguide body hole: half axes at the recess bottom and at the inner face
+    p["wg_fit_clear"] = _parse_var(cab, "wg_fit_clear")
+    p["mid_fit_clear"] = _parse_var(cab, "mid_fit_clear")
+    body_clear = _parse_var(cab, "wg_body_clear")
+    front_z = _wg_front_z(wg)
+    for key, depth in (("o", p["wg_flange_t"]), ("i", p["wall"])):
+        for axis, theta in (("rx", "theta_h"), ("ry", "theta_v")):
+            p[f"wg_{axis}_{key}"] = (_wg_bore_r(wg, front_z - depth, theta)
+                                     + _parse_var(wg, "wall") + body_clear)
 
     # Derived
     p["w_in"] = p["W"] - 2 * p["wall"]
@@ -236,36 +306,31 @@ class SVG:
         return y + (len(lines) - 1) * line_height
 
     def dim_h(self, x1, x2, y, offset=25, label=None):
-        """Horizontal dimension line with arrows."""
+        """Horizontal dimension of an edge at height y. offset > 0 puts it below, < 0 above."""
         if label is None:
             label = f"{x2 - x1:.0f}"
-        # Extension lines
-        self.line(x1, y - offset + 15, x1, y - offset, cls="dim-line")
-        self.line(x2, y - offset + 15, x2, y - offset, cls="dim-line")
-        # Dimension line
-        self.line(x1, y - offset, x2, y - offset, cls="dim-line")
-        # Arrows
-        self._arrow_h(x1, y - offset, +1)
-        self._arrow_h(x2, y - offset, -1)
-        # Label
-        mid = (x1 + x2) / 2
-        self.text(mid, y - offset - 4, label, cls="dim-text")
+        at = y + offset
+        beyond = 4 if offset > 0 else -4
+        for x in (x1, x2):
+            self.line(x, y + beyond / 2, x, at + beyond, cls="dim-line")
+        self.line(x1, at, x2, at, cls="dim-line")
+        self._arrow_h(x1, at, +1)
+        self._arrow_h(x2, at, -1)
+        self.text((x1 + x2) / 2, at - 4, label, cls="dim-text")
 
     def dim_v(self, y1, y2, x, offset=25, label=None):
-        """Vertical dimension line with arrows (y1 < y2 in SVG coords)."""
+        """Vertical dimension of an edge at x. offset > 0 puts it to the right, < 0 to the left."""
         if label is None:
             label = f"{abs(y2 - y1):.0f}"
-        # Extension lines
-        self.line(x + offset - 15, y1, x + offset, y1, cls="dim-line")
-        self.line(x + offset - 15, y2, x + offset, y2, cls="dim-line")
-        # Dimension line
-        self.line(x + offset, y1, x + offset, y2, cls="dim-line")
-        # Arrows
-        self._arrow_v(y1, x + offset, +1)
-        self._arrow_v(y2, x + offset, -1)
-        # Label (rotated)
-        mid = (y1 + y2) / 2
-        self.text_r(x + offset + 14, mid, label)
+        y1, y2 = min(y1, y2), max(y1, y2)
+        at = x + offset
+        beyond = 4 if offset > 0 else -4
+        for y in (y1, y2):
+            self.line(x + beyond / 2, y, at + beyond, y, cls="dim-line")
+        self.line(at, y1, at, y2, cls="dim-line")
+        self._arrow_v(y1, at, +1)
+        self._arrow_v(y2, at, -1)
+        self.text_r(at - 5, (y1 + y2) / 2, label)
 
     def _arrow_h(self, x, y, direction):
         s = 4
@@ -280,6 +345,10 @@ class SVG:
             f'<polygon points="{x:.1f},{y:.1f} {x-s/2:.1f},{y + direction*s:.1f} '
             f'{x+s/2:.1f},{y + direction*s:.1f}" class="arrow"/>'
         )
+
+    def ellipse(self, cx, cy, rx, ry, cls="cutout"):
+        self.elements.append(
+            f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" class="{cls}"/>')
 
     def center_cross(self, cx, cy, size=6):
         """Draw a center cross (for hole centers)."""
@@ -299,102 +368,68 @@ class SVG:
 # ============================================================
 #  Drawing generators
 # ============================================================
-def gen_front_baffle(p, outdir):
-    """Front baffle with midrange + waveguide cutouts, rebates, pilot holes."""
-    W, H = p["W"], p["H"]
-    wall = p["wall"]
-    rr = p["round_r"]
-    scale = 0.5  # mm to SVG units
-    margin = 80
-    title = "Mk3 Front Baffle — Cutout & Hole Layout"
-    subtitle = f"Panel: {W:.0f} × {H:.0f} mm, {wall:.0f} mm birch ply, R{rr:.0f} front edges"
-    dw = W * scale + 2 * margin
-    dh = H * scale + 2 * margin
-    svg = SVG(dw, dh, title)
-
-    # Panel (rounded front edges)
-    px = margin
-    py = margin
-    pw = W * scale
-    ph = H * scale
-    svg.rrect(px, py, pw, ph, rr * scale, "panel")
-
-    # Title
-    svg.text_wrap(15, 25, title, "title-text")
-    svg.text_wrap(15, 44, subtitle, "subtitle")
-
-    # Convert z-height to SVG y (bottom of panel = bottom of SVG)
-    def z_to_y(z):
-        return py + ph - z * scale
+def _draw_front(svg, p, px, py, pw, ph, sc):
+    """The front's outline, the edge of the roundover and the cutouts. Returns the driver heights."""
+    svg.rect(px, py, pw, ph, "panel")
+    rr = p["round_r"] * sc
+    for x in (px + rr, px + pw - rr):
+        svg.line(x, py, x, py + ph, "center-line")
 
     cx = px + pw / 2
+    mid_y = py + ph - p["mid_z"] * sc
+    tw_y = py + ph - p["tw_z"] * sc
 
-    # --- Midrange (top) ---
-    mid_r = p["mid_cut_d"] / 2 * scale
-    mid_face_r = p["mid_face_d"] / 2 * scale
-    mid_y = z_to_y(p["mid_z"])
-
-    # Rebate (faceplate)
-    svg.circle(cx, mid_y, mid_face_r, "rebate")
-    # Cutout
-    svg.circle(cx, mid_y, mid_r, "cutout")
+    # Midrange: rebate, cutout, pilots
+    svg.circle(cx, mid_y, (p["mid_face_d"] + p["mid_fit_clear"]) / 2 * sc, "rebate")
+    svg.circle(cx, mid_y, p["mid_cut_d"] / 2 * sc, "cutout")
     svg.center_cross(cx, mid_y, 8)
-
-    # Mid pilot holes (BCD)
     for i in range(p["mid_n_holes"]):
         a = math.radians(p["mid_bolt_offset"] + i * 360 / p["mid_n_holes"])
-        hx = cx + (p["mid_bcd"] / 2) * math.cos(a) * scale
-        hy = mid_y + (p["mid_bcd"] / 2) * math.sin(a) * scale
-        svg.circle(hx, hy, 1.5, "pilot")
+        svg.circle(cx + (p["mid_bcd"] / 2) * math.cos(a) * sc,
+                   mid_y + (p["mid_bcd"] / 2) * math.sin(a) * sc, 1.5, "pilot")
 
-    svg.text(cx, mid_y - mid_face_r - 12,
-             f"18W/4424G00  Ø{p['mid_cut_d']:.0f} cut  Ø{p['mid_face_d']:.0f} rebate  {p['mid_n_holes']}×Ø{p['mid_hole_d']:.1f}",
-             "label-driver")
-
-    # --- Waveguide/tweeter (below mid) ---
-    tw_y = z_to_y(p["tw_z"])
-    wg_w = (p["wg_flange_w"] + 1.0) * scale  # +clearance
-    wg_h = (p["wg_flange_h"] + 1.0) * scale
-    wg_r = p["wg_flange_r"] * scale
-
-    # Rebate (flange recess)
-    svg.rrect(cx - wg_w / 2, tw_y - wg_h / 2, wg_w, wg_h, wg_r, "rebate")
-
-    # Pilot holes for waveguide baffle screws (4 corners on BCD)
-    for sx in [-1, 1]:
-        for sy in [-1, 1]:
-            hx = cx + sx * (p["wg_bcd_x"] / 2) * scale
-            hy = tw_y + sy * (p["wg_bcd_y"] / 2) * scale
-            svg.circle(hx, hy, 1.5, "pilot")
-
+    # Waveguide: flange recess, tapered body hole (both ends), pilots
+    wg_w = (p["wg_flange_w"] + p["wg_fit_clear"]) * sc
+    wg_h = (p["wg_flange_h"] + p["wg_fit_clear"]) * sc
+    svg.rrect(cx - wg_w / 2, tw_y - wg_h / 2, wg_w, wg_h, p["wg_flange_r"] * sc, "rebate")
+    svg.ellipse(cx, tw_y, p["wg_rx_o"] * sc, p["wg_ry_o"] * sc, "rebate")
+    svg.ellipse(cx, tw_y, p["wg_rx_i"] * sc, p["wg_ry_i"] * sc, "cutout")
     svg.center_cross(cx, tw_y, 8)
-    svg.text(cx, tw_y + wg_h / 2 + 14,
-             f"SB26STAC  {p['wg_flange_w']:.0f}×{p['wg_flange_h']:.0f} recess  4×Ø3 pilot",
-             "label-driver")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            svg.circle(cx + sx * (p["wg_bcd_x"] / 2) * sc,
+                       tw_y + sy * (p["wg_bcd_y"] / 2) * sc, 1.5, "pilot")
+    return cx, mid_y, tw_y
 
-    # --- Dimensions ---
-    # Overall width
-    svg.dim_h(px, px + pw, py + ph + 20, offset=35, label=f"{W:.0f}")
-    # Overall height (left side)
-    svg.dim_v(py, py + ph, px, offset=35, label=f"{H:.0f}")
 
-    # Mid center height from bottom
-    svg.dim_v(py + ph, mid_y, px - 15, offset=20, label=f"z={p['mid_z']:.0f}")
-    # Tweeter center height from bottom
-    svg.dim_v(py + ph, tw_y, px - 15, offset=55, label=f"z={p['tw_z']:.0f}")
+def _front_notes(p):
+    """What to cut in the front, one line each."""
+    return [
+        f"Midrange 18W/4424G00: hole Ø{p['mid_cut_d']:.1f}, rebate Ø{p['mid_face_d'] + p['mid_fit_clear']:.1f} × {p['mid_flange_t']:.1f} deep, {p['mid_n_holes']} pilots Ø3 on Ø{p['mid_bcd']:.0f}.",
+        f"Waveguide: recess {p['wg_flange_w'] + p['wg_fit_clear']:.1f} × {p['wg_flange_h'] + p['wg_fit_clear']:.1f} × {p['wg_flange_t']:.0f} deep, corners R{p['wg_flange_r']:.0f}, 4 pilots Ø3 at {p['wg_bcd_x']:.0f} × {p['wg_bcd_y']:.0f}.",
+        f"Waveguide hole is tapered: {2 * p['wg_rx_o']:.0f} × {2 * p['wg_ry_o']:.0f} at the recess bottom, {2 * p['wg_rx_i']:.0f} × {2 * p['wg_ry_i']:.0f} at the inside face.",
+        f"Round the two vertical front edges R{p['round_r']:.0f} (dash-dot lines) after gluing. Top and bottom stay square.",
+        "Red dashed: through cut. Orange: rebate or taper. Dots: pilots. Test each cut on the real part first.",
+    ]
 
-    # Center-to-center
-    svg.dim_v(mid_y, tw_y, cx + max(mid_face_r, wg_w / 2) + 15, offset=20,
-              label=f"cc={p['cc']:.0f}")
 
-    # Center line
+def gen_front_baffle(p, outdir, filename="front_baffle.svg",
+                     title="Mk3 Front Baffle — Cutout & Hole Layout"):
+    """Front baffle with midrange + waveguide cutouts, rebates, pilot holes."""
+    svg = SVG(100, 100)
+    px, py, pw, ph, sc = _panel_base(
+        svg, p, p["W"], p["H"], title,
+        f"{p['W']:.0f} × {p['H']:.0f} mm, {p['wall']:.0f} mm ply, seen from the front",
+        notes=_front_notes(p))
+    cx, mid_y, tw_y = _draw_front(svg, p, px, py, pw, ph, sc)
+
+    _dim_outer(svg, px, py, pw, ph, f"W={p['W']:.0f}", f"H={p['H']:.0f}")
+    svg.dim_v(py + ph, mid_y, px, offset=-48, label=f"z={p['mid_z']:.0f}")
+    svg.dim_v(py + ph, tw_y, px, offset=-72, label=f"z={p['tw_z']:.0f}")
+    svg.dim_v(mid_y, tw_y, px + pw, offset=28, label=f"cc={p['cc']:.0f}")
     svg.line(cx, py - 5, cx, py + ph + 5, "center-line")
 
-    # Legend
-    ly = py + ph + 50
-    svg.text_wrap(margin, ly, "Red dashed: cutout    Orange: rebate    Dots: pilot Ø3", "note")
-
-    outpath = os.path.join(outdir, "front_baffle.svg")
+    outpath = os.path.join(outdir, filename)
     with open(outpath, "w") as f:
         f.write(svg.render())
     return outpath
@@ -402,98 +437,38 @@ def gen_front_baffle(p, outdir):
 
 def gen_side_panel(p, outdir):
     """Side panel with woofer cutout + pilot holes."""
-    D, H = p["D"], p["H"]
-    wall = p["wall"]
-    scale = 0.5
-    margin = 80
-    title = "Mk3 Side Panel — Woofer Cutout & Hole Layout"
-    subtitle = f"Panel: {D:.0f} × {H:.0f} mm, {wall:.0f} mm birch ply (flat, no roundover)"
-    dw = D * scale + 2 * margin
-    dh = H * scale + 2 * margin
-    svg = SVG(dw, dh, title)
-
-    px = margin
-    py = margin
-    pw = D * scale
-    ph = H * scale
-
-    # Panel (square corners — side panels are flat)
-    svg.rect(px, py, pw, ph, "panel")
-
-    svg.text_wrap(15, 25, title, "title-text")
-    svg.text_wrap(15, 44, subtitle, "subtitle")
-
-    def z_to_y(z):
-        return py + ph - z * scale
-
-    cx = px + pw / 2
-    wz = z_to_y(p["woofer_z"])
-
-    # Woofer cutout
-    cut_r = p["woofer_cut_d"] / 2 * scale
-    frame_r = p["woofer_frame_d"] / 2 * scale
-    svg.circle(cx, wz, frame_r, "rebate")
-    svg.circle(cx, wz, cut_r, "cutout")
-    svg.center_cross(cx, wz, 10)
-
-    # Woofer pilot holes (8 on BCD)
-    for i in range(p["woofer_n_holes"]):
-        a = math.radians(i * 360 / p["woofer_n_holes"])
-        hx = cx + (p["woofer_bcd"] / 2) * math.cos(a) * scale
-        hy = wz + (p["woofer_bcd"] / 2) * math.sin(a) * scale
-        svg.circle(hx, hy, 1.5, "pilot")
-
-    svg.text(cx, wz - frame_r - 12,
-             f"GRS 12SW-4HE  Ø{p['woofer_cut_d']:.0f} cut  Ø{p['woofer_frame_d']:.0f} frame  {p['woofer_n_holes']}×Ø{p['woofer_hole_d']:.1f}",
-             "label-driver")
-
-    # Note: second woofer is on the OPPOSITE side panel
-    svg.text(cx, wz + frame_r + 20,
-             "(2nd woofer opposite side, same z)", "label-sm")
-
-    # Dimensions
-    svg.dim_h(px, px + pw, py + ph + 20, offset=35, label=f"{D:.0f}")
-    svg.dim_v(py, py + ph, px, offset=35, label=f"{H:.0f}")
-    svg.dim_v(py + ph, wz, px - 15, offset=20, label=f"z={p['woofer_z']:.0f}")
-
-    # Center line
-    svg.line(cx, py - 5, cx, py + ph + 5, "center-line")
-
-    # Brace shelf positions (on side panel too — shelves span the interior)
-    for sz in p["shelf_zs"]:
-        sy = z_to_y(sz)
-        svg.line(px + 5, sy, px + pw - 5, sy, "center-line")
-        svg.text(px + pw + 8, sy + 3, f"shelf z={sz:.0f}", "label-sm")
-
-    outpath = os.path.join(outdir, "side_panel.svg")
-    with open(outpath, "w") as f:
-        f.write(svg.render())
-    return outpath
+    return gen_panel_side(p, outdir, "left", "side_panel.svg",
+                          "Mk3 Side Panel — Woofer Cutout & Hole Layout")
 
 
 def gen_cut_list(p, outdir):
     """Panel cut list with dimensions, quantities, and notes."""
     W, D, H, wall = p["W"], p["D"], p["H"], p["wall"]
 
+    size = panel_sizes(p)
+    cut = (f"Hole Ø{p['woofer_cut_d']:.0f}, {p['woofer_n_holes']} pilots on Ø{p['woofer_bcd']:.0f}")
+    layers = round(p["brace_bar_t"] / wall)
     panels = [
-        ("Front baffle", W, H, 1, "R19 front vertical edges, mid + WG cutouts"),
-        ("Back panel", W, H, 1, "Square edges"),
-        ("Side panel L", D, H, 1, "Woofer cutout Ø284, 8×Ø5.5 on Ø319 BCD"),
-        ("Side panel R", D, H, 1, "Woofer cutout Ø284, 8×Ø5.5 on Ø319 BCD (opposed)"),
-        ("Top panel", W, D, 1, "Square edges"),
-        ("Bottom panel", W, D, 1, "Square edges"),
-        ("Divider plate", W, D, 1, f"Tilted {p['divider_tilt']:.0f}°, cut to fit cavity"),
-        ("Shelf brace 1", W - 2*wall, D - 2*wall, 1, f"Ring shelf, rim {p['shelf_rim']:.0f} mm, z={p['shelf_zs'][0]:.0f}"),
-        ("Shelf brace 2", W - 2*wall, D - 2*wall, 1, f"Ring shelf, rim {p['shelf_rim']:.0f} mm, z={p['shelf_zs'][1]:.0f}"),
-        ("Shelf brace 3", W - 2*wall, D - 2*wall, 1, f"Ring shelf, rim {p['shelf_rim']:.0f} mm, z={p['shelf_zs'][2]:.0f}"),
+        ("Front baffle", *size["front"], 1, f"Covers the box. R{p['round_r']:.0f} on the two vertical edges"),
+        ("Side panel L", *size["side"], 1, f"Behind the front. {cut}"),
+        ("Side panel R", *size["side"], 1, "Mirror image of L"),
+        ("Back panel", *size["back"], 1, "Between sides, top and bottom"),
+        ("Top panel", *size["top"], 1, "Between the sides"),
+        ("Bottom panel", *size["top"], 1, "Between the sides"),
+        ("Divider plate", *size["divider_blank"], 1,
+         f"Tilted {p['divider_tilt']:.0f}°, both ends bevelled to {size['divider'][1]:.0f} mm"),
+        ("Ring shelf", *size["shelf"], len(p["shelf_zs"]),
+         f"Rim {p['shelf_rim']:.0f} mm, underside at z={'/'.join(f'{z:.0f}' for z in p['shelf_zs'])}"),
+        ("Woofer brace bar", p["w_in"], p["brace_bar_d"], 2 * layers,
+         f"Two bars of {layers} glued layers, ends cut at an angle"),
     ]
 
     row_h = 32
     header_h = 60
     col_x = [20, 170, 260, 340, 420, 600]
     col_labels = ["Panel", "Width (mm)", "Height/Depth (mm)", "Qty", "Thickness", "Notes"]
-    total_h = header_h + len(panels) * row_h + 80
-    total_w = 780
+    total_h = header_h + len(panels) * row_h + 115
+    total_w = 860
 
     svg = SVG(total_w, total_h, "Cut List")
     svg.text_wrap(15, 25, "Mk3 Cabinet — Panel Cut List", "title-text")
@@ -502,7 +477,12 @@ def gen_cut_list(p, outdir):
     # Header
     svg.rect(15, header_h - 10, total_w - 30, row_h, "panel")
     for i, label in enumerate(col_labels):
-        svg.text(col_x[i] + 20, header_h + 8, label, "label-sm")
+        if label == "Panel":
+            svg.text(col_x[i], header_h + 8, label, "note")
+        elif label == "Notes":
+            svg.text(col_x[i] - 90, header_h + 8, label, "note")
+        else:
+            svg.text(col_x[i] + 20, header_h + 8, label, "label-sm")
 
     # Rows
     total_area = 0
@@ -511,22 +491,22 @@ def gen_cut_list(p, outdir):
         if idx % 2 == 0:
             svg.rect(15, y, total_w - 30, row_h, cls="")  # no fill class needed
             svg.elements.append(f'<rect x="15" y="{y:.1f}" width="{total_w-30}" height="{row_h}" fill="#f8f8f4"/>')
-        svg.text(col_x[0], y + 20, name, "label-sm")
+        svg.text(col_x[0], y + 20, name, "note")
         svg.text(col_x[1] + 20, y + 20, f"{w:.0f}", "label-sm")
         svg.text(col_x[2] + 20, y + 20, f"{h:.0f}", "label-sm")
         svg.text(col_x[3] + 20, y + 20, str(qty), "label-sm")
         svg.text(col_x[4] + 20, y + 20, f"{wall:.0f}", "label-sm")
-        svg.text(col_x[5] + 20, y + 20, notes, "label-sm")
+        svg.text(col_x[5] - 90, y + 20, notes, "note")
         total_area += w * h * qty
 
     # Summary
     sy = header_h + row_h + len(panels) * row_h + 20
-    svg.text_wrap(20, sy, f"Total panels: {len(panels)}  |  Total panel area: {total_area/1e6:.2f} m²  "
-             f"|  Plywood volume: {total_area * wall / 1e9:.2f} L", "note")
-    svg.text_wrap(20, sy + 18, "NOTE: Divider plate and shelf braces are cut to fit the internal cavity "
-             f"({p['w_in']:.0f} × {p['d_in']:.0f} mm). Measure actual internal dims before cutting.", "note")
-    svg.text_wrap(20, sy + 34, "All dimensions from cabinet.scad (single source of truth). "
-             "Verify driver cutouts against datasheet before cutting.", "note")
+    for i, note in enumerate((
+            f"Pieces: {sum(q for _, _, _, q, _ in panels)}. Panel area: {total_area/1e6:.2f} m² for one cabinet, saw cuts and waste not counted.",
+            f"Inside: {p['w_in']:.0f} × {p['d_in']:.0f} × {p['h_in']:.0f} mm. Measure the glued box before cutting divider, shelves and bars.",
+            "Measure the drivers before cutting their holes. Not in the list: the coupling between the magnets (docs/08) and the terminal hole.",
+            "All dimensions are read from cabinet.scad.")):
+        svg.text(20, sy + 14 * i, note, "note")
 
     outpath = os.path.join(outdir, "cut_list.svg")
     with open(outpath, "w") as f:
@@ -544,21 +524,23 @@ def gen_assembly_dims(p, outdir):
     title = "Mk3 Cabinet — Assembly Measurement Drawing"
 
     # Two views: front elevation + side elevation
-    view_w = max(W, D) * scale + margin
+    view_w = max(W, D) * scale + margin + 40
     view_h = H * scale + margin
-    dw = view_w * 2 + 40
-    dh = view_h + 80
+    dw = view_w * 2 + 60
+    dh = view_h + 100
     svg = SVG(dw, dh, title)
 
     svg.text_wrap(15, 25, "Mk3 Cabinet — Assembly Measurement Drawing", "title-text")
 
     # --- Front elevation (left) ---
-    fx = margin / 2
+    fx = 95
     fy = 60
     fw = W * scale
     fh = H * scale
 
-    svg.rrect(fx, fy, fw, fh, rr * scale, "panel")
+    svg.rect(fx, fy, fw, fh, "panel")
+    for x in (fx + rr * scale, fx + fw - rr * scale):
+        svg.line(x, fy, x, fy + fh, "center-line")
     svg.text(fx + fw / 2, fy - 8, "FRONT", "label")
 
     def fz(z):
@@ -569,30 +551,30 @@ def gen_assembly_dims(p, outdir):
     # Mid (top)
     mid_r = p["mid_face_d"] / 2 * scale
     svg.circle(fcx, fz(p["mid_z"]), mid_r, "cutout")
-    svg.text(fcx, fz(p["mid_z"]) - mid_r - 8, "MID", "label-sm")
+    svg.text(fcx, fz(p["mid_z"]) + 3, "MID", "label-sm")
 
     # Tweeter (below)
     tw_w = p["wg_flange_w"] * scale
     tw_h = p["wg_flange_h"] * scale
     svg.rrect(fcx - tw_w / 2, fz(p["tw_z"]) - tw_h / 2, tw_w, tw_h, p["wg_flange_r"] * scale, "cutout")
-    svg.text(fcx, fz(p["tw_z"]) + tw_h / 2 + 12, "WG", "label-sm")
+    svg.text(fcx, fz(p["tw_z"]) + 3, "WG", "label-sm")
 
     # Dimensions on front view
-    svg.dim_h(fx, fx + fw, fy + fh + 10, offset=20, label=f"W={W:.0f}")
-    svg.dim_v(fy, fy + fh, fx, offset=20, label=f"H={H:.0f}")
-    svg.dim_v(fy + fh, fz(p["mid_z"]), fx - 12, offset=35, label=f"{p['mid_z']:.0f}")
-    svg.dim_v(fy + fh, fz(p["tw_z"]), fx - 12, offset=60, label=f"{p['tw_z']:.0f}")
-    svg.dim_v(fz(p["mid_z"]), fz(p["tw_z"]), fcx + max(mid_r, tw_w / 2) + 12, offset=15,
+    svg.dim_h(fx, fx + fw, fy + fh, offset=26, label=f"W={W:.0f}")
+    svg.dim_v(fy, fy + fh, fx, offset=-20, label=f"H={H:.0f}")
+    svg.dim_v(fy + fh, fz(p["mid_z"]), fx, offset=-44, label=f"{p['mid_z']:.0f}")
+    svg.dim_v(fy + fh, fz(p["tw_z"]), fx, offset=-68, label=f"{p['tw_z']:.0f}")
+    svg.dim_v(fz(p["mid_z"]), fz(p["tw_z"]), fx + fw, offset=26,
               label=f"cc={p['cc']:.0f}")
 
     # --- Side elevation (right) ---
-    sx = view_w + 40
+    sx = view_w + 75
     sy = 60
     sw = D * scale
     sh = H * scale
 
     svg.rect(sx, sy, sw, sh, "panel")
-    svg.text(sx + sw / 2, sy - 8, "SIDE", "label")
+    svg.text(sx + sw / 2, sy - 8, "SIDE (front to the right)", "label")
 
     def sz(z):
         return sy + sh - z * scale
@@ -605,13 +587,13 @@ def gen_assembly_dims(p, outdir):
     svg.text(scx, sz(p["woofer_z"]) - woofer_r - 8, "12SW", "label-sm")
 
     # Divider (tilted line)
-    div_z_front = p["mid_z"] - 80  # approximate front edge
+    div_z_front = p["divider_front_z"]  # top face at the front, low end
     div_z_rear = div_z_front + p["d_in"] * math.tan(math.radians(p["divider_tilt"]))
     # Draw tilted line across the side view
     front_y = sz(div_z_front)
     rear_y = sz(div_z_rear)
-    svg.line(sx + 3, front_y, sx + sw - 3, rear_y, "center-line")
-    svg.text(sx + sw + 8, (front_y + rear_y) / 2, f"divider {p['divider_tilt']:.0f}°", "label-sm")
+    svg.line(sx + sw - wall * scale, front_y, sx + wall * scale, rear_y, "center-line")
+    svg.text(sx + sw / 2, (front_y + rear_y) / 2 + 22, f"divider {p['divider_tilt']:.0f}°", "label-sm")
 
     # Shelf braces
     for shz in p["shelf_zs"]:
@@ -619,21 +601,18 @@ def gen_assembly_dims(p, outdir):
         svg.line(sx + 5, shz_y, sx + sw - 5, shz_y, "center-line")
 
     # Dimensions on side view
-    svg.dim_h(sx, sx + sw, sy + sh + 10, offset=20, label=f"D={D:.0f}")
-    svg.dim_v(sy, sy + sh, sx, offset=20, label=f"H={H:.0f}")
-    svg.dim_v(sy + sh, sz(p["woofer_z"]), sx - 12, offset=35, label=f"{p['woofer_z']:.0f}")
+    svg.dim_h(sx, sx + sw, sy + sh, offset=26, label=f"D={D:.0f}")
+    svg.dim_v(sy, sy + sh, sx, offset=-20, label=f"H={H:.0f}")
+    svg.dim_v(sy + sh, sz(p["woofer_z"]), sx, offset=-44, label=f"{p['woofer_z']:.0f}")
 
     # Notes at bottom
-    ny = sy + sh + 50
-    svg.text_wrap(15, ny,
-             f"Internal: {p['w_in']:.0f} × {p['d_in']:.0f} × {p['h_in']:.0f} mm  |  "
-             f"Wall: {wall:.0f} mm  |  Roundover: R{rr:.0f}", "note")
-    svg.text_wrap(15, ny + 16,
-             f"Driver heights: MID z={p['mid_z']:.0f}  WG/TW z={p['tw_z']:.0f}  "
-             f"Woofer z={p['woofer_z']:.0f}  |  C-C mid/tw: {p['cc']:.0f} mm", "note")
-    svg.text_wrap(15, ny + 32,
-             f"Shelf braces at z={[int(z) for z in p['shelf_zs']]}  |  "
-             f"Divider tilt: {p['divider_tilt']:.0f}°", "note")
+    ny = sy + sh + 58
+    for i, note in enumerate((
+            f"Inside: {p['w_in']:.0f} × {p['d_in']:.0f} × {p['h_in']:.0f} mm. Walls {wall:.0f} mm. Vertical front edges R{rr:.0f}.",
+            f"Centres: midrange z={p['mid_z']:.0f}, waveguide z={p['tw_z']:.0f}, woofers z={p['woofer_z']:.0f} at half the depth.",
+            f"Ring shelves, underside at z={'/'.join(f'{z:.0f}' for z in p['shelf_zs'])}.",
+            f"Divider {p['divider_tilt']:.0f}°: top face z={div_z_front:.0f} at the front, z={div_z_rear:.0f} at the back.")):
+        svg.text(15, ny + 14 * i, note, "note")
 
     outpath = os.path.join(outdir, "assembly_dims.svg")
     with open(outpath, "w") as f:
@@ -644,142 +623,105 @@ def gen_assembly_dims(p, outdir):
 # ============================================================
 #  Per-panel cut drawings
 # ============================================================
-def _panel_base(svg, p, w_mm, h_mm, title, subtitle, scale=0.5, margin=80):
+def _panel_base(svg, p, w_mm, h_mm, title, subtitle, scale=0.5, margin=100, notes=()):
     """Set up a standard panel drawing with title and return (px, py, pw, ph, scale)."""
     dw = w_mm * scale + 2 * margin
-    dh = h_mm * scale + 2 * margin + 30
-    svg.w = int(dw)
-    svg.h = int(dh)
+    svg.w = int(max(dw, 520))
+    # Notes under the drawing, wrapped to the sheet
+    per_line = int((svg.w - 30) / 5.2)
+    lines = [ln for n in notes for ln in textwrap.wrap(n, per_line, subsequent_indent="   ")]
+    svg.h = int(h_mm * scale + 2 * margin + 10 + 13 * len(lines))
     svg.elements = []
 
-    px = margin
-    py = margin + 30
+    px = (svg.w - w_mm * scale) / 2
+    py = margin - 10
     pw = w_mm * scale
     ph = h_mm * scale
 
-    svg.text_wrap(15, 20, title, "title-text")
-    svg.text_wrap(15, 38, subtitle, "subtitle")
+    svg.text(15, 24, title, "title-text")
+    svg.text(15, 42, subtitle, "subtitle")
+    for i, ln in enumerate(lines):
+        svg.text(15, py + ph + 72 + 13 * i, ln, "note")
     return px, py, pw, ph, scale
 
 
 def _dim_outer(svg, px, py, pw, ph, w_label, h_label):
     """Add standard outer dimension lines to a panel."""
-    svg.dim_h(px, px + pw, py + ph + 10, offset=25, label=w_label)
-    svg.dim_v(py, py + ph, px, offset=25, label=h_label)
+    svg.dim_h(px, px + pw, py + ph, offset=28, label=w_label)
+    svg.dim_v(py, py + ph, px, offset=-24, label=h_label)
 
 
 def gen_panel_front_baffle(p, outdir):
     """Front baffle as a standalone per-panel cut drawing."""
+    return gen_front_baffle(p, outdir, "panel_front_baffle.svg", "Front Baffle — Cut Drawing")
+
+
+def _plain_panel(p, outdir, filename, title, size, notes):
+    """A rectangle without cutouts."""
     svg = SVG(100, 100)
-    px, py, pw, ph, sc = _panel_base(
-        svg, p, p["W"], p["H"],
-        "Front Baffle — Cut Drawing",
-        f"{p['W']:.0f} × {p['H']:.0f} mm, {p['wall']:.0f} mm ply, R{p['round_r']:.0f} front edges"
-    )
-    svg.rrect(px, py, pw, ph, p["round_r"] * sc, "panel")
+    w, h = size
+    px, py, pw, ph, _ = _panel_base(
+        svg, p, w, h, title, f"{w:.0f} × {h:.0f} mm, {p['wall']:.0f} mm ply, square edges",
+        notes=notes)
+    svg.rect(px, py, pw, ph, "panel")
+    _dim_outer(svg, px, py, pw, ph, f"{w:.0f}", f"{h:.0f}")
 
-    cx = px + pw / 2
-    def z_to_y(z): return py + ph - z * sc
-
-    # Midrange
-    mid_cut_r = p["mid_cut_d"] / 2 * sc
-    mid_face_r = p["mid_face_d"] / 2 * sc
-    mid_y = z_to_y(p["mid_z"])
-    svg.circle(cx, mid_y, mid_face_r, "rebate")
-    svg.circle(cx, mid_y, mid_cut_r, "cutout")
-    svg.center_cross(cx, mid_y, 8)
-    for i in range(p["mid_n_holes"]):
-        a = math.radians(p["mid_bolt_offset"] + i * 360 / p["mid_n_holes"])
-        hx = cx + (p["mid_bcd"] / 2) * math.cos(a) * sc
-        hy = mid_y + (p["mid_bcd"] / 2) * math.sin(a) * sc
-        svg.circle(hx, hy, 1.5, "pilot")
-    svg.text(cx, mid_y - mid_face_r - 10,
-             f"Ø{p['mid_cut_d']:.1f} cut  Ø{p['mid_face_d']:.1f} rebate  {p['mid_n_holes']}×Ø{p['mid_hole_d']:.1f}",
-             "label-sm")
-
-    # Waveguide
-    tw_y = z_to_y(p["tw_z"])
-    wg_w = (p["wg_flange_w"] + 1.0) * sc
-    wg_h = (p["wg_flange_h"] + 1.0) * sc
-    svg.rrect(cx - wg_w / 2, tw_y - wg_h / 2, wg_w, wg_h, p["wg_flange_r"] * sc, "rebate")
-    for sx in [-1, 1]:
-        for sy in [-1, 1]:
-            hx = cx + sx * (p["wg_bcd_x"] / 2) * sc
-            hy = tw_y + sy * (p["wg_bcd_y"] / 2) * sc
-            svg.circle(hx, hy, 1.5, "pilot")
-    svg.center_cross(cx, tw_y, 8)
-    svg.text(cx, tw_y + wg_h / 2 + 12,
-             f"{p['wg_flange_w']:.0f}×{p['wg_flange_h']:.0f} recess  4×Ø3 pilot", "label-sm")
-
-    # Dimensions
-    _dim_outer(svg, px, py, pw, ph, f"W={p['W']:.0f}", f"H={p['H']:.0f}")
-    svg.dim_v(py + ph, mid_y, px - 12, offset=18, label=f"z={p['mid_z']:.0f}")
-    svg.dim_v(py + ph, tw_y, px - 12, offset=42, label=f"z={p['tw_z']:.0f}")
-    svg.line(cx, py - 5, cx, py + ph + 5, "center-line")
-
-    outpath = os.path.join(outdir, "panel_front_baffle.svg")
+    outpath = os.path.join(outdir, filename)
     with open(outpath, "w") as f:
         f.write(svg.render())
     return outpath
 
 
 def gen_panel_back(p, outdir):
-    """Back panel — simple rectangle, no cutouts."""
+    """Back panel — fits inside the box."""
+    return _plain_panel(p, outdir, "panel_back.svg", "Back Panel — Cut Drawing",
+                        panel_sizes(p)["back"],
+                        ["Fits between the sides and between top and bottom.",
+                         "The hole for the terminals or the amplifier is not drawn: cut it for the part you buy."])
+
+
+def gen_panel_side(p, outdir, side="left", filename=None, title=None):
+    """Side panel with woofer cutout, seen from outside. Right is left mirrored."""
+    w, h = panel_sizes(p)["side"]
+    filename = filename or f"panel_side_{side}.svg"
+    title = title or f"Side Panel {side.upper()} — Cut Drawing"
+    # Distance from the panel's front edge (which stands behind the front) to the woofer
+    from_front = p["D"] / 2 - p["wall"]
+    # Seen from outside, the front edge is to the right on the left side panel
+    front_right = side == "left"
     svg = SVG(100, 100)
     px, py, pw, ph, sc = _panel_base(
-        svg, p, p["W"], p["H"],
-        "Back Panel — Cut Drawing",
-        f"{p['W']:.0f} × {p['H']:.0f} mm, {p['wall']:.0f} mm ply, square edges"
-    )
-    svg.rect(px, py, pw, ph, "panel")
-    _dim_outer(svg, px, py, pw, ph, f"W={p['W']:.0f}", f"H={p['H']:.0f}")
-    svg.text(px + pw / 2, py + ph / 2, "No cutouts", "label-sm")
-
-    outpath = os.path.join(outdir, "panel_back.svg")
-    with open(outpath, "w") as f:
-        f.write(svg.render())
-    return outpath
-
-
-def gen_panel_side(p, outdir, side="left"):
-    """Side panel with woofer cutout. Left and right are identical (opposed mounting)."""
-    label = "Side Panel LEFT" if side == "left" else "Side Panel RIGHT"
-    filename = f"panel_side_{side}.svg"
-    svg = SVG(100, 100)
-    px, py, pw, ph, sc = _panel_base(
-        svg, p, p["D"], p["H"],
-        f"{label} — Cut Drawing",
-        f"{p['D']:.0f} × {p['H']:.0f} mm, {p['wall']:.0f} mm ply, woofer on {'left' if side=='left' else 'right (opposed)'} face"
-    )
+        svg, p, w, h, title,
+        f"{w:.0f} × {h:.0f} mm, {p['wall']:.0f} mm ply, seen from outside",
+        notes=[
+            f"Woofer GRS 12SW-4HE: hole Ø{p['woofer_cut_d']:.0f}, centre {from_front:.0f} mm from the FRONT edge and {p['woofer_z']:.0f} mm from the bottom.",
+            f"{p['woofer_n_holes']} pilots Ø3 on Ø{p['woofer_bcd']:.0f}. The driver's slots are {p['woofer_hole_d']:.1f} × 8.5 mm. Its frame (Ø{p['woofer_frame_d']:.0f}) lies on the panel.",
+            f"Only {(p['woofer_bcd'] - p['woofer_hole_d'] - p['woofer_cut_d']) / 2:.1f} mm of wood is left between slot and hole: measure the driver and make a test cut first.",
+            "Thin dash-dot lines: underside of the ring shelves (inside). The two sides are mirror images.",
+        ])
     svg.rect(px, py, pw, ph, "panel")
 
-    cx = px + pw / 2
-    def z_to_y(z): return py + ph - z * sc
-    wz = z_to_y(p["woofer_z"])
-
-    cut_r = p["woofer_cut_d"] / 2 * sc
-    frame_r = p["woofer_frame_d"] / 2 * sc
-    svg.circle(cx, wz, frame_r, "rebate")
-    svg.circle(cx, wz, cut_r, "cutout")
+    cx = px + (pw - from_front * sc if front_right else from_front * sc)
+    wz = py + ph - p["woofer_z"] * sc
+    svg.circle(cx, wz, p["woofer_frame_d"] / 2 * sc, "rebate")
+    svg.circle(cx, wz, p["woofer_cut_d"] / 2 * sc, "cutout")
     svg.center_cross(cx, wz, 10)
     for i in range(p["woofer_n_holes"]):
         a = math.radians(i * 360 / p["woofer_n_holes"])
-        hx = cx + (p["woofer_bcd"] / 2) * math.cos(a) * sc
-        hy = wz + (p["woofer_bcd"] / 2) * math.sin(a) * sc
-        svg.circle(hx, hy, 1.5, "pilot")
-    svg.text(cx, wz - frame_r - 10,
-             f"Ø{p['woofer_cut_d']:.0f} cut  Ø{p['woofer_frame_d']:.0f} frame  {p['woofer_n_holes']}×Ø{p['woofer_hole_d']:.1f} on Ø{p['woofer_bcd']:.0f} BCD",
-             "label-sm")
+        svg.circle(cx + (p["woofer_bcd"] / 2) * math.cos(a) * sc,
+                   wz + (p["woofer_bcd"] / 2) * math.sin(a) * sc, 1.5, "pilot")
 
-    # Shelf brace positions
     for sz in p["shelf_zs"]:
-        sy = z_to_y(sz)
-        svg.line(px + 5, sy, px + pw - 5, sy, "center-line")
-        svg.text(px + pw + 8, sy + 3, f"shelf z={sz:.0f}", "label-sm")
+        y = py + ph - sz * sc
+        svg.line(px + 5, y, px + pw - 5, y, "center-line")
+        svg.text(px + pw + 40, y + 3, f"shelf z={sz:.0f}", "label-sm")
 
-    _dim_outer(svg, px, py, pw, ph, f"D={p['D']:.0f}", f"H={p['H']:.0f}")
-    svg.dim_v(py + ph, wz, px - 12, offset=18, label=f"z={p['woofer_z']:.0f}")
-    svg.line(cx, py - 5, cx, py + ph + 5, "center-line")
+    svg.text(px + (pw - 24 if front_right else 24), py + 16, "FRONT", "label-sm")
+    svg.text(px + (24 if front_right else pw - 24), py + 16, "BACK", "label-sm")
+    _dim_outer(svg, px, py, pw, ph, f"{w:.0f}", f"H={h:.0f}")
+    svg.dim_v(py + ph, wz, px, offset=-48, label=f"z={p['woofer_z']:.0f}")
+    front_x = px + pw if front_right else px
+    svg.dim_h(min(cx, front_x), max(cx, front_x), py, offset=-14, label=f"{from_front:.0f}")
 
     outpath = os.path.join(outdir, filename)
     with open(outpath, "w") as f:
@@ -788,50 +730,34 @@ def gen_panel_side(p, outdir, side="left"):
 
 
 def gen_panel_top_bottom(p, outdir, which="top"):
-    """Top or bottom panel — rectangle with rounded front edge (top/bottom follow the front roundover)."""
-    label = f"{which.title()} Panel"
-    filename = f"panel_{which}.svg"
-    svg = SVG(100, 100)
-    px, py, pw, ph, sc = _panel_base(
-        svg, p, p["W"], p["D"],
-        f"{label} — Cut Drawing",
-        f"{p['W']:.0f} × {p['D']:.0f} mm, {p['wall']:.0f} mm ply, R{p['round_r']:.0f} front edge"
-    )
-    # Rounded front edge (one side)
-    svg.rrect(px, py, pw, ph, p["round_r"] * sc, "panel")
-    _dim_outer(svg, px, py, pw, ph, f"W={p['W']:.0f}", f"D={p['D']:.0f}")
-    svg.text(px + pw / 2, py + ph / 2, "No cutouts", "label-sm")
-
-    outpath = os.path.join(outdir, filename)
-    with open(outpath, "w") as f:
-        f.write(svg.render())
-    return outpath
+    """Top or bottom panel — fits between the sides, behind the front."""
+    return _plain_panel(p, outdir, f"panel_{which}.svg", f"{which.title()} Panel — Cut Drawing",
+                        panel_sizes(p)["top"],
+                        ["Fits between the sides, from the front to the back edge of the sides."])
 
 
 def gen_panel_divider(p, outdir):
-    """Divider plate — full-width tilted plate, cut to fit internal cavity."""
-    w_in = p["w_in"]
-    d_in = p["d_in"]
+    """Divider plate — tilted, so it is longer than the box is deep and bevelled at both ends."""
+    size = panel_sizes(p)
+    w, blank = size["divider_blank"]
+    tilt = p["divider_tilt"]
+    rear_z = p["divider_front_z"] + p["d_in"] * math.tan(math.radians(tilt))
     svg = SVG(100, 100)
     px, py, pw, ph, sc = _panel_base(
-        svg, p, w_in, d_in,
-        "Divider Plate — Cut Drawing",
-        f"{w_in:.0f} × {d_in:.0f} mm, {p['wall']:.0f} mm ply, tilted {p['divider_tilt']:.0f}° in cabinet"
-    )
+        svg, p, w, blank, "Divider Plate — Cut Drawing",
+        f"Blank {w:.0f} × {blank:.0f} mm, {p['wall']:.0f} mm ply",
+        notes=[
+            f"Bevel the front and the rear end {tilt:.0f}°, parallel to each other. Each face is then {size['divider'][1]:.0f} mm long.",
+            f"Top face at z={p['divider_front_z']:.0f} mm at the front and z={rear_z:.0f} mm at the back.",
+            "It closes the midrange chamber: glue and seal all four edges.",
+        ])
     svg.rect(px, py, pw, ph, "panel")
-
-    # Show tilt annotation: front edge is low, rear edge is high
-    tilt_note = f"Front edge sits at z={p['mid_z'] - 80:.0f} mm, rises {p['divider_tilt']:.0f}° toward rear"
-    svg.text_wrap(15, py + ph / 2 - 6, "Cut to internal cavity shape", "label-sm")
-    svg.text_wrap(15, py + ph / 2 + 8, "(front edge follows rounded side walls)", "label-sm")
-    svg.text_wrap(15, py + ph + 25, tilt_note, "note")
-
-    _dim_outer(svg, px, py, pw, ph, f"int W={w_in:.0f}", f"int D={d_in:.0f}")
-
-    # Tilt indicator line
-    mid_y = py + ph / 2
-    svg.line(px + 10, mid_y + 15, px + pw - 10, mid_y - 15, "center-line")
-    svg.text_wrap(15, mid_y - 20, f"tilt {p['divider_tilt']:.0f}°", "label-sm")
+    bevel = (blank - size["divider"][1]) * sc
+    svg.line(px, py + bevel, px + pw, py + bevel, "center-line")
+    svg.line(px, py + ph - bevel, px + pw, py + ph - bevel, "center-line")
+    svg.text(px + pw / 2, py + 20, "BACK (high)", "label-sm")
+    svg.text(px + pw / 2, py + ph - 14, "FRONT (low)", "label-sm")
+    _dim_outer(svg, px, py, pw, ph, f"{w:.0f}", f"{blank:.0f}")
 
     outpath = os.path.join(outdir, "panel_divider.svg")
     with open(outpath, "w") as f:
@@ -839,56 +765,53 @@ def gen_panel_divider(p, outdir):
     return outpath
 
 
-def gen_panel_shelf_brace(p, outdir):
-    """Shelf brace — ring shape (outer = internal cavity, inner = outer - rim width)."""
-    w_in = p["w_in"]
-    d_in = p["d_in"]
-    rim = p["shelf_rim"]
-    rr = p["round_r"]
+def gen_panel_woofer_brace(p, outdir):
+    """The two brace bars at the woofer line."""
+    w, d = p["w_in"], p["brace_bar_d"]
+    end, run = p["brace_bar_end"], p["brace_bar_run"]
+    layers = round(p["brace_bar_t"] / p["wall"])
     svg = SVG(100, 100)
+    px, py, pw, ph, sc = _panel_base(
+        svg, p, w, d, f"Woofer Brace Bars ×2 — Cut Drawing",
+        f"{w:.0f} × {d:.0f} mm, {layers} layers of {p['wall']:.0f} mm ply glued to {p['brace_bar_t']:.0f} mm",
+        scale=1.0,
+        notes=[
+            f"One bar against the front and one against the back, middle at z={p['woofer_z']:.0f} mm, long edge against the panel.",
+            f"The angled ends ({run:.0f} mm long, {end:.0f} mm left at the side) go clear of the woofer baskets.",
+        ])
+    pts = [(0, 0), (w, 0), (w, end), (w - run, d), (run, d), (0, end)]
+    svg.elements.append('<polygon points="{}" class="panel"/>'.format(
+        " ".join(f"{px + x * sc:.1f},{py + y * sc:.1f}" for x, y in pts)))
+    _dim_outer(svg, px, py, pw, ph, f"{w:.0f}", f"{d:.0f}")
+    svg.dim_h(px, px + run * sc, py, offset=-14, label=f"{run:.0f}")
+    svg.dim_v(py, py + end * sc, px + pw, offset=24, label=f"{end:.0f}")
 
-    # Need to show outer ring + inner cutout
-    scale = 0.5
-    margin = 80
-    title = "Shelf Brace ×3 — Cut Drawing"
-    subtitle = f"Outer: {w_in:.0f} × {d_in:.0f} mm (internal cavity)  Rim: {rim:.0f} mm  Thickness: {p['wall']:.0f} mm  Qty: 3 (z={[int(z) for z in p['shelf_zs']]})"
-    dw = w_in * scale + 2 * margin
-    dh = d_in * scale + 2 * margin + 50
-    svg.w = int(dw)
-    svg.h = int(dh)
-    svg.elements = []
+    outpath = os.path.join(outdir, "panel_woofer_brace.svg")
+    with open(outpath, "w") as f:
+        f.write(svg.render())
+    return outpath
 
-    svg.text_wrap(15, 20, title, "title-text")
-    svg.text_wrap(15, 38, subtitle, "subtitle")
 
-    px = margin
-    py = margin + 30
-    pw = w_in * scale
-    ph = d_in * scale
-
-    # Outer ring (rounded corners matching internal cavity)
-    svg.rrect(px, py, pw, ph, rr * scale, "panel")
-    # Inner cutout (inset by rim)
-    inner_w = (w_in - 2 * rim) * scale
-    inner_h = (d_in - 2 * rim) * scale
-    inner_x = px + rim * scale
-    inner_y = py + rim * scale
-    svg.rrect(inner_x, inner_y, inner_w, inner_h, max(0, (rr - rim)) * scale, "cutout")
-
+def gen_panel_shelf_brace(p, outdir):
+    """Ring shelf — fits inside the box, with an open centre."""
+    w, d = panel_sizes(p)["shelf"]
+    rim = p["shelf_rim"]
+    svg = SVG(100, 100)
+    px, py, pw, ph, sc = _panel_base(
+        svg, p, w, d, f"Ring Shelf ×{len(p['shelf_zs'])} — Cut Drawing",
+        f"{w:.0f} × {d:.0f} mm, {p['wall']:.0f} mm ply, rim {rim:.0f} mm",
+        notes=[f"Underside at z={'/'.join(f'{z:.0f}' for z in p['shelf_zs'])} mm from the underside of the cabinet.",
+               "The open centre lets the air through. Its corners may be rounded by the router bit."])
+    svg.rect(px, py, pw, ph, "panel")
+    svg.rect(px + rim * sc, py + rim * sc, pw - 2 * rim * sc, ph - 2 * rim * sc, "cutout")
     svg.text(px + pw / 2, py + ph / 2 - 6, "Open centre", "label-sm")
-    svg.text(px + pw / 2, py + ph / 2 + 8, f"{w_in - 2*rim:.0f} × {d_in - 2*rim:.0f} mm", "label-sm")
-
-    # Dimensions
-    svg.dim_h(px, px + pw, py + ph + 10, offset=25, label=f"outer {w_in:.0f}")
-    svg.dim_v(py, py + ph, px, offset=25, label=f"outer {d_in:.0f}")
-    svg.dim_h(inner_x, inner_x + inner_w, py + ph + 35, offset=20,
-              label=f"inner {w_in - 2*rim:.0f}")
+    svg.text(px + pw / 2, py + ph / 2 + 8, f"{w - 2 * rim:.0f} × {d - 2 * rim:.0f} mm", "label-sm")
+    _dim_outer(svg, px, py, pw, ph, f"{w:.0f}", f"{d:.0f}")
 
     outpath = os.path.join(outdir, "panel_shelf_brace.svg")
     with open(outpath, "w") as f:
         f.write(svg.render())
     return outpath
-
 
 
 # ============================================================
@@ -903,21 +826,19 @@ def gen_pine_cutplan(p, outdir):
     WALL  = 25          # pine board thickness
     BW, BH = 620, 2420  # board width x length (mm)
     W, D, H = p["W"], p["D"], p["H"]
-    w_in  = W - 2 * WALL   # 270
-    d_in  = D - 2 * WALL   # 330
-    h_in  = H - 2 * WALL   # 1130
+    size = panel_sizes(p, WALL)
 
-    scale  = 0.14
+    scale  = 0.2
     margin = 60
     gap    = 45   # horizontal gap between boards
     hdr    = 60   # vertical header (title + subtitle)
     foot   = 55   # space below boards for labels + legend
 
-    bw = BW * scale   # ~87 px
-    bh = BH * scale   # ~339 px
+    bw = BW * scale
+    bh = BH * scale
 
     title    = "Skæreplan — massiv fyr 25 mm (Jem & Fix) — ET PAR"
-    subtitle = (f"5× 620×2420×25 mm  |  {W:.0f}×{D:.0f}×{H:.0f} mm  |  2 kabinetter (V+H)")
+    subtitle = (f"5× 620×2420×25 mm  |  {W:.0f}×{D:.0f}×{H:.0f} mm  |  2 kabinetter, årer langs pladen")
 
     n_boards = 5
     content_w = n_boards * bw + (n_boards - 1) * gap + 2 * margin
@@ -986,80 +907,60 @@ def gen_pine_cutplan(p, outdir):
             f'<rect x="{bx(bidx):.1f}" y="{py(0):.1f}" width="{bw:.1f}" height="{bh:.1f}" class="cp-board"/>')
 
     # ----------------------------------------------------------------
-    # Board 1 — Side L (cabinet 1) + Side L (cabinet 2)
-    # Rip at D mm: strip A=D (2 sides + waste), strip B=(620-D) (spare)
+    # The boards' grain runs along their length. Front, back and sides stand
+    # with the grain upright; everything between the sides has it from side
+    # to side, so that solid wood can move the same way in every joint.
     # ----------------------------------------------------------------
-    B = 0
-    draw_board(B)
-    rip(B, D)
-    piece(B,   0,    0, D, H, "Side L (V)",  f"{D:.0f}×{H:.0f} mm")
-    piece(B,   0,    H, D, H, "Side L (H)",  f"{D:.0f}×{H:.0f} mm")
-    piece(B,   0, 2*H, D, BH-2*H, "spild",   f"{BH-2*H:.0f} mm",       cls="cp-spare")
-    piece(B, D,    0, BW-D, BH, "reserve",   f"{BW-D:.0f} mm",      cls="cp-spare")
-    board_labels(B, 1, D, "sider V")
+    (side_w, side_h), (w_in, top_d) = size["side"], size["top"]
+    back_w, back_h = size["back"]
+    shelf_d, div_l = size["shelf"][1], math.ceil(size["divider_blank"][1])
 
-    # ----------------------------------------------------------------
-    # Board 2 — Side R (cabinet 1) + Side R (cabinet 2)
-    # Same layout as board 1
-    # ----------------------------------------------------------------
-    B = 1
-    draw_board(B)
-    rip(B, D)
-    piece(B,   0,    0, D, H, "Side R (V)",  f"{D:.0f}×{H:.0f} mm")
-    piece(B,   0,    H, D, H, "Side R (H)",  f"{D:.0f}×{H:.0f} mm")
-    piece(B,   0, 2*H, D, BH-2*H, "spild",   f"{BH-2*H:.0f} mm",       cls="cp-spare")
-    piece(B, D,    0, BW-D, BH, "reserve",   f"{BW-D:.0f} mm",      cls="cp-spare")
-    board_labels(B, 2, D, "sider H")
+    def dims(a, b):
+        return f"{a:.0f}×{b:.0f} mm"
 
-    # ----------------------------------------------------------------
-    # Board 3 — Front (V+H) + Divider (V) + 3× Shelf (V)
-    # Rip at W mm: strip A=W (2 fronts + waste), strip B=(620-W) (divider + 3 shelves + spare)
-    # ----------------------------------------------------------------
+    # Boards 1 and 2 — the four sides
+    for B, name in ((0, "venstre"), (1, "højre")):
+        draw_board(B)
+        rip(B, side_w)
+        piece(B, 0, 0, side_w, side_h, f"Side {name[0].upper()} 1", dims(side_w, side_h))
+        piece(B, 0, side_h, side_w, side_h, f"Side {name[0].upper()} 2", dims(side_w, side_h))
+        piece(B, side_w, 0, BW - side_w, BH, "reserve", f"{BW - side_w:.0f} mm", cls="cp-spare")
+        board_labels(B, B + 1, int(side_w), f"rip @ {side_w:.0f} mm")
+
+    # Board 3 — both fronts and both backs
     B = 2
     draw_board(B)
     rip(B, W)
-    piece(B,   0,    0, W, H, "Front (V)",   f"{W:.0f}×{H:.0f} mm")
-    piece(B,   0,    H, W, H, "Front (H)",   f"{W:.0f}×{H:.0f} mm")
-    piece(B,   0, 2*H, W, BH-2*H, "spild",   f"{BH-2*H:.0f} mm",        cls="cp-spare")
-    piece(B, W,    0, BW-W, d_in, "Divider (V)", f"trim→{w_in:.0f}×{d_in:.0f}")
-    piece(B, W,  d_in, BW-W, d_in, "Hylde 1 (V)", f"trim→{w_in:.0f}×{d_in:.0f}")
-    piece(B, W, 2*d_in, BW-W, d_in, "Hylde 2 (V)", f"trim→{w_in:.0f}×{d_in:.0f}")
-    piece(B, W, 3*d_in, BW-W, d_in, "Hylde 3 (V)", f"trim→{w_in:.0f}×{d_in:.0f}")
-    piece(B, W, 4*d_in, BW-W, BH-4*d_in, "reserve", f"{BH-4*d_in:.0f} mm", cls="cp-spare")
-    board_labels(B, 3, W, "front + div V + hylder V")
+    for i in range(2):
+        piece(B, 0, i * H, W, H, f"Front {i + 1}", dims(W, H))
+        piece(B, W, i * back_h, back_w, back_h, f"Bagplade {i + 1}", dims(back_w, back_h))
+    board_labels(B, 3, int(W), f"rip @ {W:.0f} og {back_w:.0f} mm")
 
-    # ----------------------------------------------------------------
-    # Board 4 — Back (V+H) + Divider (H) + 3× Shelf (H)
-    # Same strip layout as board 3
-    # ----------------------------------------------------------------
+    # Board 4 — both dividers and the six ring shelves
     B = 3
     draw_board(B)
-    rip(B, W)
-    piece(B,   0,    0, W, H, "Bagplade (V)", f"{W:.0f}×{H:.0f} mm")
-    piece(B,   0,    H, W, H, "Bagplade (H)", f"{W:.0f}×{H:.0f} mm")
-    piece(B,   0, 2*H, W, BH-2*H, "spild",    f"{BH-2*H:.0f} mm",        cls="cp-spare")
-    piece(B, W,    0, BW-W, d_in, "Divider (H)",  f"trim→{w_in:.0f}×{d_in:.0f}")
-    piece(B, W,  d_in, BW-W, d_in, "Hylde 1 (H)",  f"trim→{w_in:.0f}×{d_in:.0f}")
-    piece(B, W, 2*d_in, BW-W, d_in, "Hylde 2 (H)",  f"trim→{w_in:.0f}×{d_in:.0f}")
-    piece(B, W, 3*d_in, BW-W, d_in, "Hylde 3 (H)",  f"trim→{w_in:.0f}×{d_in:.0f}")
-    piece(B, W, 4*d_in, BW-W, BH-4*d_in, "reserve", f"{BH-4*d_in:.0f} mm", cls="cp-spare")
-    board_labels(B, 4, W, "bagplade + div H + hylder H")
+    rip(B, div_l)
+    for i in range(2):
+        piece(B, 0, i * w_in, div_l, w_in, f"Skilleplade {i + 1}", dims(div_l, w_in))
+    for i in range(6):
+        piece(B, 0, (2 + i) * w_in, shelf_d, w_in, f"Ringhylde {i + 1}", dims(shelf_d, w_in))
+    piece(B, 0, 8 * w_in, div_l, BH - 8 * w_in, "reserve", cls="cp-spare")
+    piece(B, div_l, 0, BW - div_l, BH, "reserve", f"{BW - div_l:.0f} mm", cls="cp-spare")
+    board_labels(B, 4, div_l, f"rip @ {div_l:.0f} mm")
 
-    # ----------------------------------------------------------------
-    # Board 5 — Top + Bottom for BOTH cabinets
-    # Rip at W mm: strip A=W (4 pieces), strip B=(620-W) (spare)
-    # 4× D mm stacked on strip A
-    # ----------------------------------------------------------------
+    # Board 5 — tops, bottoms and the layers of the woofer brace bars
     B = 4
     draw_board(B)
-    rip(B, W)
-    piece(B,   0,      0, W, D, "Toplåg (V)",   f"{W:.0f}×{D:.0f} mm")
-    piece(B,   0,      D, W, D, "Bundplade (V)", f"{W:.0f}×{D:.0f} mm")
-    piece(B,   0,  2*D, W, D, "Toplåg (H)",   f"{W:.0f}×{D:.0f} mm")
-    piece(B,   0,  3*D, W, D, "Bundplade (H)", f"{W:.0f}×{D:.0f} mm")
-    piece(B,   0,  4*D, W, BH-4*D, "reserve",  f"{BH-4*D:.0f} mm", cls="cp-spare")
-    piece(B, W,    0, BW-W, BH, "reserve",     f"{BW-W:.0f} mm",      cls="cp-spare")
-    board_labels(B, 5, W, "toplåg + bund")
+    rip(B, top_d)
+    for i, name in enumerate(("Top 1", "Bund 1", "Top 2", "Bund 2")):
+        piece(B, 0, i * w_in, top_d, w_in, name, dims(top_d, w_in))
+    bar = p["brace_bar_d"]
+    for row in range(2):
+        for col in range(4):
+            piece(B, col * (bar + 5), (4 + row) * w_in, bar, w_in, "", cls="cp-piece")
+    piece(B, 0, 6 * w_in, top_d, BH - 6 * w_in, "reserve", cls="cp-spare")
+    piece(B, top_d, 0, BW - top_d, BH, "reserve", f"{BW - top_d:.0f} mm", cls="cp-spare")
+    board_labels(B, 5, int(top_d), f"8 stk. {bar:.0f}×{w_in:.0f}: basafstivere")
 
     # ----------------------------------------------------------------
     # Legend
@@ -1430,6 +1331,7 @@ def main():
     svg_files.append(gen_panel_top_bottom(p, args.outdir, "bottom")); print(f"  ✓ panel_bottom.svg")
     svg_files.append(gen_panel_divider(p, args.outdir));           print(f"  ✓ panel_divider.svg")
     svg_files.append(gen_panel_shelf_brace(p, args.outdir));       print(f"  ✓ panel_shelf_brace.svg")
+    svg_files.append(gen_panel_woofer_brace(p, args.outdir));      print(f"  ✓ panel_woofer_brace.svg")
     # Alternative material
     svg_files.append(gen_pine_cutplan(p, args.outdir));            print(f"  ✓ pine_cutplan.svg")
 

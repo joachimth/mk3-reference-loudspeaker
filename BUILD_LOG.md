@@ -26,7 +26,7 @@ Cabinet not yet built.
 
 ## External dimensions
 
-- Width: 300 mm
+- Width: 320 mm
 - Depth: 420 mm
 - Height: 1180 mm
 - Material: 22 mm birch plywood

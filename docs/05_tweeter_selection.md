@@ -3,7 +3,7 @@
 > **UPDATE Jul 25, 2026:** Throat diameter caliper-verified at **32 mm** (not
 > 28 mm as estimated below). Recess diameter corrected to **43 mm** (not 53 mm).
 > Both values updated in `cad/waveguide.scad`. The 320 mm baffle width mentioned
-> below was later changed to 300 mm (see Chapter 7 update note).
+> below is the current width (DD-019); the c-c is 165 mm (DD-016).
 
 ---
 
@@ -130,7 +130,7 @@ The tweeter is:
 The 1100 Hz crossover is selected because:
 1. **Fs margin:** 350 Hz above the 750 Hz resonance — comfortable, no distortion test gate
 2. **Directivity:** Better DI match with the 15W at 1100 Hz (4.6 dB mismatch)
-3. **Lobing:** The broadside null for 150mm c-c is at 1147 Hz — just above the 1100 Hz crossover, where LR4 suppression is strongest. ±15° ripple is under 0.7 dB.
+3. **Lobing:** The broadside null for 150mm c-c is at 1147 Hz (~1040 Hz for the 165 mm the parts allow, DD-016) — just above the 1100 Hz crossover, where LR4 suppression is strongest. ±15° ripple is under 0.7 dB.
 
 See Chapter 11 (Crossovers) and Chapter 14 (DSP) for detail.
 

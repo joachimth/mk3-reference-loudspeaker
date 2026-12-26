@@ -42,7 +42,7 @@ def _parse_scad_variable(text, var_name):
     """Extract a numeric variable from OpenSCAD source.
 
     Handles patterns like:
-        W       = 300;   // comment
+        W       = 320;   // comment
         woofer_z = 520;  // comment
     """
     pattern = rf"^\s*{re.escape(var_name)}\s*=\s*([0-9.]+)\s*;"
@@ -85,7 +85,7 @@ def _load_cabinet_params():
     # Effective baffle radii [meters] for baffle step calculation
     # Side-mounted woofers: nearest edge is front/rear of side panel = D/2
     # Front-mounted mid/tweeter: nearest edge is left/right of front baffle = W/2
-    params["a_side_m"] = params["D"] / 2.0 / 1000.0   # → 0.190 m
+    params["a_side_m"] = params["D"] / 2.0 / 1000.0   # → 0.210 m
     params["a_front_m"] = params["W"] / 2.0 / 1000.0  # → 0.160 m
 
     # Baffle step frequencies [Hz]
@@ -117,6 +117,18 @@ A_FRONT_M = PARAMS["a_front_m"]   # front baffle effective radius [m]
 F_BS_SIDE = PARAMS["f_bs_side"]   # side baffle step frequency [Hz]
 F_BS_FRONT = PARAMS["f_bs_front"] # front baffle step frequency [Hz]
 
+# Net sealed volumes [L]. cabinet.scad computes them from the solid model and
+# echoes them ("net ~93.5 L"); they cannot be parsed, so they are written here.
+# Copy them again when the cabinet, the braces or the drivers change.
+BASS_NET_L = 93.5
+MID_NET_L = 11.0
+
+
+def sealed_bass(fs, qts, vas_l, vb_l=BASS_NET_L, n=2):
+    """(Fc, Qtc) of n equal woofers sharing one sealed box of vb_l litres."""
+    k = np.sqrt(1.0 + n * vas_l / vb_l)
+    return fs * k, qts * k
+
 
 # ============================================================
 #  Baffle step functions (Vanderkooy single-pole model)
@@ -126,7 +138,7 @@ def baffle_step_db_side(f):
 
     At low frequencies: -6 dB (4π radiation, full space).
     At high frequencies:  0 dB (2π radiation, half space into side).
-    Transition at f_bs_side ≈ 259 Hz (D=420mm).
+    Transition at f_bs_side ≈ 260 Hz (D=420mm).
     """
     fbs = F_BS_SIDE
     x = 1j * f / fbs
@@ -138,7 +150,7 @@ def baffle_step_db_front(f):
 
     At low frequencies: -6 dB (4π radiation, full space).
     At high frequencies:  0 dB (2π radiation, half space toward listener).
-    Transition at f_bs_front ≈ 364 Hz (W=300mm).
+    Transition at f_bs_front ≈ 341 Hz (W=320mm).
     """
     fbs = F_BS_FRONT
     x = 1j * f / fbs
@@ -202,5 +214,7 @@ if __name__ == "__main__":
     print()
     print(f"  Internal: {W_IN:.0f} × {D_IN:.0f} × {H_IN:.0f} mm")
     print(f"  Mid z={MID_Z:.0f} mm, Tweeter z={TW_Z:.0f} mm, Woofer z={WOOFER_Z:.0f} mm")
+    fc, qtc = sealed_bass(PARAMS["woofer_Fs"], PARAMS["woofer_Qts"], PARAMS["woofer_Vas_L"])
+    print(f"  Bass {BASS_NET_L} L net sealed: Fc ~{fc:.1f} Hz, Qtc ~{qtc:.2f} (datasheet T/S)")
     print()
     print("All values OK.")

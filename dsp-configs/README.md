@@ -34,11 +34,11 @@ An older 2×4 has four outputs, so a stereo pair needs one unit per loudspeaker.
 
 | Driver | Filters | Design level |
 |---|---|---|
-| Woofers (2, in series) | HP 18 Hz BW2, Linkwitz transform 41 Hz Q 0.80 → 28 Hz Q 0.707, LP 200 Hz BW4 | 0 dB |
+| Woofers (2, in series) | HP 18 Hz BW2, Linkwitz transform 36.3 Hz Q 0.71 → 28 Hz Q 0.707, LP 200 Hz BW4 | 0 dB |
 | Midrange | HP 200 Hz BW4, LP 1100 Hz LR4 | -4 dB |
 | Tweeter | HP 1100 Hz LR4 | -9 dB |
 
-The gains to type are 3 dB lower for all three (-3 / -7 / -12 dB): the transform
+The gains to type are 2.5 dB lower for all three (-2.5 / -6.5 / -11.5 dB): the transform
 lifts the deep bass, and without that room a loud bass note would clip.
 
 The 18 Hz filter stood as LR4, LR2 and BW2 in different documents. It is **BW2**
@@ -51,16 +51,17 @@ LR4 far below 18 Hz (12 dB/oct instead of 24). `--subsonic-type lr4` changes it.
 - **Delays.** All are 0 ms. Earlier documents gave the tweeter 0.12 ms, but the
   dome sits behind the baffle in its waveguide, which points the other way. Only
   a measurement on the finished loudspeaker can say.
-- **The box.** 41 Hz and Q 0.80 are calculated from datasheet values in ~65 L
-  (DD-016). The old files used 39.0 Hz and Q 0.76, which belong to the earlier
-  75 L. The first woofer that was measured gives a higher Q than its datasheet
+- **The box.** 36.3 Hz and Q 0.71 are calculated from datasheet values in the
+  ~93.5 L of the 320 × 420 × 1180 mm cabinet (DD-019). The files up to release
+  cad-r38 were made for a ~65 L box that fits none of the cabinets: do not use
+  them. The first woofer that was measured gives a higher Q than its datasheet
   (`simulations/DATS_FINDINGS.md`). Measure the finished box and write the files again.
 - **1100 Hz** still waits for the tweeter's distortion measurement.
 
 ## Write the files again
 
 ```bash
-python3 dsp-configs/generate_minidsp.py --box-fc 42 --box-q 0.88   # the box as measured
+python3 dsp-configs/generate_minidsp.py --box-fc 38.3 --box-q 0.76   # example: the box as measured
 python3 dsp-configs/generate_minidsp.py --help
 python3 -m unittest discover -s dsp-configs
 ```

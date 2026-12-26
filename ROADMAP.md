@@ -4,7 +4,7 @@
 
 Current design candidate:
 
-- 320 x 380 x 1180 mm cabinet (width driven by the opposed 12" woofers)
+- 320 x 420 x 1180 mm cabinet (DD-019)
 - 22 mm birch plywood
 - R19 front roundovers (R50 leaves no flat for the waveguide flange)
 - 2 x GRS 12SW-4HE side-mounted push-push woofers (12" high excursion)
@@ -12,14 +12,14 @@ Current design candidate:
 - SB Acoustics SB26STAC-C000-4 tweeter in the waveguide BELOW the midrange
 - Custom non-horn-loaded waveguide (`cad/waveguide.scad`)
 - Full-width tilted divider plate between midrange and waveguide
-- Approx. 65 L net sealed bass volume (below divider, DD-016)
-- Approx. 13 L net sealed mid chamber (18W datasheet closed-box rec.)
+- Approx. 93.5 L net sealed bass volume (below divider, DD-019)
+- Approx. 11 L net sealed mid chamber (18W datasheet closed-box rec.: 13 L)
 - 200 Hz BW4 bass/mid crossover
 - 1100 Hz LR4 mid/tweeter crossover
 - 165 mm mid/tweeter c-c spacing (physical minimum with 18W faceplate, DD-016)
 - DSP gains: Woofer 0 dB (unity), Mid -4.0 dB, Tweeter -9.0 dB (W0/M-4/T-9)
 - miniDSP filter files with a test, for the 4×10 HD and the older 2×4 (not tried in a unit)
-- See CHANGELOG v9, DD-016, DD-017, DD-018
+- See CHANGELOG v9, DD-016, DD-017, DD-018, DD-019
 
 ## v8 — GRS 12SW-4HE woofer upgrade
 

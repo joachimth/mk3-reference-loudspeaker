@@ -8,7 +8,7 @@ ASSUMPTIONS (simplified physics, NOT measured data)
   Qtc = Qts*sqrt(1 + Vas_total/Vb), Fc = Fs*sqrt(1 + Vas_total/Vb).
 - Max SPL is the EXCURSION-limited ceiling (anechoic, half-space, 1 m),
   two drivers summing in phase: SPL = 20*log10(k*f^2), capped at a thermal estimate.
-- Driver T/S from GRS 12SW-4HE datasheet (Klippel verified Xmax).
+- Driver T/S from GRS 12SW-4HE datasheet.
 
 Output: simulations/plots/bass_alignment_maxspl.png
 """
@@ -17,6 +17,8 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+from cabinet_params import BASS_NET_L
 
 rho = 1.18  # kg/m^3
 
@@ -49,16 +51,16 @@ def hp2(f, Fc, Q):
 
 # ---- alignment table ----
 print("Sealed alignment (2 x GRS 12SW-4HE):")
-for Vb in (69, 75, 80, 85):
+for Vb in (75, 80, 85, 90, BASS_NET_L):
     Qtc, Fc = sealed(GRS12, Vb)
-    print(f"  Vb = {Vb:>3} L net  ->  Qtc {Qtc:.2f}   Fc {Fc:.1f} Hz")
+    print(f"  Vb = {Vb:>4} L net  ->  Qtc {Qtc:.2f}   Fc {Fc:.1f} Hz")
 
 print("\nPrevious design (2 x GRS 8SW-4HE-8) for comparison:")
 for Vb in (69,):
     Qtc, Fc = sealed(GRS8, Vb)
-    print(f"  Vb = {Vb:>3} L net  ->  Qtc {Qtc:.2f}   Fc {Fc:.1f} Hz")
+    print(f"  Vb = {Vb:>4} L net  ->  Qtc {Qtc:.2f}   Fc {Fc:.1f} Hz")
 
-Vb = 75  # target bass volume (under divider plate)
+Vb = BASS_NET_L  # net bass volume (under divider plate), from cad/cabinet.scad
 Qtc12, Fc12 = sealed(GRS12, Vb)
 Qtc8, Fc8 = sealed(GRS8, 69)
 k12, k8 = k_excursion(GRS12), k_excursion(GRS8)
@@ -125,34 +127,15 @@ out = os.path.join(os.path.dirname(__file__), "plots", "bass_alignment_maxspl.pn
 fig.savefig(out, dpi=150)
 print(f"\nwrote {out}")
 
-# ---- Extended analysis (Jul 31, 2026) ----
-# After 10h break-in, GRS 12SW settled at Fs=23.25/Qts=0.46.
-# Current 75L sealed alignment: Qtc=0.816, Fc=41.2 Hz.
-#
-# Classic alignment reference:
-#   Butterworth B2 (max flat):  Vb=118L, Fc=35.7 Hz  (Qtc=0.707)
-#   Chebyshev 0.5dB:            Vb=67L,  Fc=43.0 Hz  (Qtc=0.85)
-#   EBS (extended bass shelf):  Vb=43L,  Fc=50.5 Hz  (Qtc=1.0)
-#
-# Current design at 75L sits between B2 and Chebyshev — a good compromise:
-# punchy alignment (underdamped), compact cabinet, ~16 dB advantage over
-# previous 8SW design at 30 Hz.
-#
-# LT boost at 28 Hz: only 3.6 dB. Very manageable.
-# Usable max SPL at 28 Hz (anechoic, before Xmax): 105.9 dB.
-# With conservative room gain (~8 dB at 28 Hz): ~114 dB in-room.
-#
-# Excursion at 90 dB SPL / 1m: 28 Hz → 1.5 mm pk (12% Xmax)
-#                             40 Hz → 0.75 mm pk (6% Xmax)
-# At 100 dB SPL / 1m: 28 Hz → 4.8 mm pk (38% Xmax) — still comfortable.
-#
-# Conclusion: the cabinet is well-optimized for this driver post-break-in.
-# No change needed to Vb or LT target. The 3.6 dB of LT boost at 28 Hz
-# is well within the headroom budget.
+# ---- The cabinet as drawn ----
+# With T/S after 10 h of break-in (DATS, Jul 26). Classic alignments of the same
+# pair: Butterworth (Qtc 0.707) 118 L, Chebyshev 0.5 dB (Qtc 0.85) 67 L.
+lt_boost = 20 * np.log10(hp2(Fc_target, Fc_target, Qt_target) / hp2(Fc_target, Fc12, Qtc12))
 print()
-print("--- Extended analysis (Jul 31) ---")
-print("75L sealed: Qtc=0.816, Fc=41.2 Hz (between B2 and Chebyshev)")
-print("LT boost at 28 Hz: 3.6 dB")
-print("Max SPL 28 Hz (anechoic): 105.9 dB, in-room est: ~114 dB")
-print("Excursion at 90dB/1m: 1.5 mm pk (12% Xmax)")
-print("Cabinet is well-optimized — no change needed.")
+print("--- The cabinet as drawn ---")
+print(f"{Vb} L sealed: Qtc={Qtc12:.2f}, Fc={Fc12:.1f} Hz")
+print(f"LT boost at {Fc_target:.0f} Hz: {lt_boost:.1f} dB")
+print(f"Max SPL {Fc_target:.0f} Hz (Xmax, half space, 1 m): {20 * np.log10(k12 * Fc_target**2):.1f} dB")
+for level in (90, 100):
+    x_mm = 10 ** (level / 20) / (k12 * Fc_target ** 2) * GRS12["Xmax"] * 1e3
+    print(f"Excursion at {level} dB, {Fc_target:.0f} Hz: {x_mm:.1f} mm peak ({x_mm / (GRS12['Xmax'] * 1e3) * 100:.0f} % of Xmax)")

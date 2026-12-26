@@ -1,7 +1,7 @@
 # Chapter 3 - Woofer Investigations
 
-> **UPDATE Jul 8, 2026:** Cabinet width locked at 300 mm (not 320 mm as stated
-> below). Bass volume is ~65 L (not 75 L). DATS measurements (Jul 25) show
+> The cabinet is 320 × 420 × 1180 mm with ~93.5 L for the woofers (DD-019).
+> DATS measurements (Jul 25) show
 > Fs=23.3 Hz, Qts=0.46 after 10h break-in (datasheet: Fs=22, Qts=0.43).
 
 ---
@@ -90,7 +90,7 @@ This is a low-Q sealed alignment that:
 **Weaknesses / open items:**
 
 - Verify exact cutout and frame dimensions before cabinet construction
-- Verify push-push wiring phase: the rear-mounted woofer must be wired in reversed polarity to maintain acoustic push-push cancellation of cabinet reaction forces
+- Verify push-push wiring phase: both cones must move outward at the same time, so both woofers get the same polarity
 
 ### GRS 12SW-4HE (selected — v8)
 
@@ -98,7 +98,7 @@ The GRS 12SW-4HE is a 12-inch high-excursion woofer selected for the v8 bass
 upgrade, replacing the 8SW. The push-push configuration and sealed alignment are
 retained.
 
-**Key T/S parameters (manufacturer data, Klippel-verified Xmax):**
+**Key T/S parameters (manufacturer data):**
 
 | Parameter | Value |
 |---|---|
@@ -106,53 +106,52 @@ retained.
 | Vas | 80.4 L |
 | Qts | 0.43 |
 | Sd | 504 cm² |
-| Xmax | 12.5 mm (Klippel verified) |
+| Xmax | 12.5 mm |
 | Bl | 16.2 Tm |
 | Sensitivity | 84.5 dB |
 | Power | 250 W |
 | Impedance | 4 Ω |
-| Cutout diameter | 284 mm |
+| Cutout diameter | 282 mm (basket Ø280 mm) |
 
 **Two drivers in series:**
 - Total impedance: ~8 Ω nominal
 - Combined Vas: 2 × 80.4 = 160.8 L equivalent
 - Combined Sd: 2 × 504 = 1008 cm²
 
-**Sealed alignment — two drivers in ~75 L net (under divider plate):**
+**Sealed alignment — two drivers in ~93.5 L net (under divider plate):**
 
 ```
-Qtc = Qts × sqrt(1 + Vas_total / Vb) = 0.43 × sqrt(1 + 160.8/75) ≈ 0.76
-Fc  = Fs  × sqrt(1 + Vas_total / Vb) = 22.0 × sqrt(1 + 160.8/75) ≈ 39.0 Hz
+Qtc = Qts × sqrt(1 + Vas_total / Vb) = 0.43 × sqrt(1 + 160.8/93.5) ≈ 0.71
+Fc  = Fs  × sqrt(1 + Vas_total / Vb) = 22.0 × sqrt(1 + 160.8/93.5) ≈ 36.3 Hz
 ```
 
-So for two GRS 12SW-4HE in a sealed cabinet (v8 target):
+So for two GRS 12SW-4HE in a sealed cabinet (the current cabinet):
 
-- Net bass volume: ~75 L (under the divider plate)
-- Sealed Fc: ~39 Hz, Qtc: ~0.76
-- Linkwitz Transform target: Fc 39.0 → 28 Hz, Qtc 0.76 → 0.707
+- Net bass volume: ~93.5 L (under the divider plate)
+- Sealed Fc: ~36 Hz, Qtc: ~0.71
+- Linkwitz Transform target: Fc 36.3 → 28 Hz, Qtc 0.71 → 0.707
 
 **Displacement and max SPL:**
-- Peak displacement (2 drivers): 2 × Sd × Xmax = 2 × 504 cm² × 12.5 mm = 12.6 cm³
-- vs 8SW pair: 2.0 cm³ — a 6.3× increase
+- Peak displacement (2 drivers): 2 × Sd × Xmax = 2 × 504 cm² × 12.5 mm = 1260 cm³ one way
+- vs 8SW pair: 2 × 227 cm² × 10.8 mm = ~490 cm³, so ~2.6 times as much
 - Max SPL @ 30 Hz: **+16 dB** over the previous 8SW design
 
 **Strengths:**
 
 - Very low Fs (22 Hz) — deep bass extension in a moderate sealed cabinet
-- High excursion (12.5 mm Xmax, Klippel verified) for low-distortion SPL
+- High excursion (12.5 mm Xmax) for low-distortion SPL
 - Large Sd (504 cm²) for efficient air displacement
 - Good cost/performance ratio (~€75 per driver)
 - Qts 0.43 works well with a Linkwitz Transform to a 0.707 target
 
 **Weaknesses / open items:**
 
-- Large frame (~332 mm overall) and 284 mm cutout — verify fit on 370 mm deep
-  side panels
-- Basket depth ~136 mm — opposed magnets have only ~4 mm clearance in the
-  276 mm internal width (vs ~22 mm for the old 8SW). Coupling block must be sized
-  accordingly.
+- Large frame (Ø308 mm) and 282 mm cutout on 420 mm deep side panels — check on
+  the drivers
+- 148 mm deep behind the flange — ~24 mm between the opposed magnets in the 276 mm
+  internal width. The coupling block is sized for that.
 - Lower sensitivity (84.5 dB) than the 8SW — more amplifier power needed, but the
-  6.3× displacement advantage dominates at low frequencies
+  larger displacement dominates at low frequencies
 - Verify push-push wiring phase and coupling block fit before finalizing CAD
 
 ---
@@ -180,6 +179,6 @@ before committing the wiring.
 ## Current status
 
 GRS 12SW-4HE selected (v8). The previous GRS 8SW-4HE-8 is retained as a historical
-comparison. Exact mechanical dimensions (cutout 284 mm, frame ~332 mm, mounting
-depth ~136 mm, opposed magnet clearance ~4 mm) must be verified before cabinet CAD
-is finalized.
+comparison. Exact mechanical dimensions (cutout 282 mm, frame Ø308 mm,
+depth 148 mm behind the flange, ~24 mm between the magnets) come from the
+manufacturer's drawing and must be checked on the drivers before cutting.

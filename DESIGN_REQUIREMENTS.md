@@ -19,17 +19,17 @@
 
 ## Cabinet
 
-- 320 × 370 × 1080 mm (width driven by the opposed 12" woofer depth)
+- 320 × 420 × 1180 mm (DD-019; the width leaves ~24 mm between the opposed 12" woofers)
 - 22 mm birch plywood
 - R19 front roundovers (R50 leaves no flat for the 242 mm waveguide flange)
 
 ## Alignment
 
-- ~65 L net sealed bass chamber (below divider plate; 75 L remains the target)
-- Qtc ≈ 0.707 (via Linkwitz Transform target)
-- Sealed Fc ≈ 41 Hz → 28 Hz after LT
+- ~93.5 L net sealed bass chamber (below the divider plate; at least 90 L)
+- Qtc ≈ 0.71 in the box, 0.707 (via Linkwitz Transform target)
+- Sealed Fc ≈ 36 Hz → 28 Hz after LT
 - Sealed mid chamber ~11 L net (18W/4424G00 datasheet closed-box rec.: 13 L)
-- Woofer cutout: 284 mm (GRS 12SW-4HE)
+- Woofer cutout: 282 mm (GRS 12SW-4HE)
 
 ## Crossovers
 

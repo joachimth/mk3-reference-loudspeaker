@@ -31,7 +31,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import csv
 
-from cabinet_params import baffle_step_db_side, baffle_step_db_front
+from cabinet_params import baffle_step_db_side, baffle_step_db_front, sealed_bass
 
 c_speed = 343.0
 
@@ -124,8 +124,8 @@ def wg_loading_db(f, gain_db, f_low=1100, f_high=2000):
 # ============================================================
 #  Woofer model (2x 12SW sealed + LT)
 # ============================================================
-# Updated with DATS break-in design values (Jul 26): Fs=23.25, Qts=0.46 in 75L sealed -> Fc=41.2, Qtc=0.82
-Fc_w = 41.2; Qtc_w = 0.82; sens_w = 84.5
+# Updated with DATS break-in design values (Jul 26): Fs=23.25, Qts=0.46 in the ~93.5 L of cabinet.scad -> Fc ~38.3 Hz, Qtc ~0.76
+Fc_w, Qtc_w = sealed_bass(23.25, 0.46, 80.4); sens_w = 84.5
 def woofer_response(f):
     s = 1j*f/Fc_w
     return 20*np.log10(np.abs(s**2/(s**2+s/Qtc_w+1))+1e-12)+(sens_w+3)

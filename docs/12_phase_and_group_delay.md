@@ -20,19 +20,19 @@
 
 | Path | 20 Hz | 50 Hz | 200 Hz | 500 Hz | 1 kHz | 5 kHz |
 |---|---|---|---|---|---|---|
-| Woofer | 16.5 ms | 2.2 ms | 3.0 ms | 0.4 ms | 0.1 ms | 0.0 ms |
+| Woofer | 15.4 ms | 3.0 ms | 3.0 ms | 0.4 ms | 0.1 ms | 0.0 ms |
 | Mid | 2.5 ms | 2.6 ms | 3.4 ms | 0.8 ms | 0.5 ms | 0.0 ms |
 | Tweeter | 0.4 ms | 0.4 ms | 0.4 ms | 0.5 ms | 0.4 ms | 0.0 ms |
-| **System** | **16.5 ms** | **2.2 ms** | **3.7 ms** | **0.9 ms** | **0.6 ms** | **0.0 ms** |
+| **System** | **15.4 ms** | **3.1 ms** | **3.7 ms** | **0.9 ms** | **0.6 ms** | **0.0 ms** |
 
 ## Woofer Path by Filter
 
 | Filter | 20 Hz | 30 Hz | 50 Hz |
 |---|---|---|---|
 | HP 18 BW2 | 11.1 ms | 5.4 ms | 1.8 ms |
-| LT 41→28 Hz | 3.3 ms | 0.4 ms | -1.7 ms |
+| LT 36.3→28 Hz | 2.2 ms | 0.3 ms | -0.9 ms |
 | LP 200 BW4 | 2.1 ms | 2.1 ms | 2.1 ms |
-| **Total** | **16.5 ms** | **7.9 ms** | **2.2 ms** |
+| **Total** | **15.4 ms** | **7.8 ms** | **3.0 ms** |
 
 A closed box at 28 Hz, Q 0.707 has 9.6 ms at 20 Hz by itself.
 

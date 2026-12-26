@@ -1,6 +1,6 @@
 """
-Mk3 Reference Loudspeaker - sealed bass volume comparison (70-85 L)
-===================================================================
+Mk3 Reference Loudspeaker - sealed bass volume comparison (75-100 L)
+====================================================================
 
 ASSUMPTIONS (simplified, small-signal, sealed box)
 - Two GRS 12SW-4HE in one sealed box behave as one equivalent driver with
@@ -19,13 +19,15 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from cabinet_params import BASS_NET_L
+
 # --- driver / system constants ---
 Fs        = 22.0      # Hz
 Qts       = 0.43
 Vas_total = 160.8     # L  (2 x 80.4)
 
-volumes = [69, 72, 75, 78, 80, 85]   # L net, 75 L is the target
-highlight = 75
+volumes = [75, 80, 85, 90, BASS_NET_L, 100]   # L net
+highlight = BASS_NET_L                         # the cabinet in cad/cabinet.scad
 
 def alignment(Vb):
     k   = np.sqrt(1.0 + Vas_total / Vb)
@@ -53,7 +55,7 @@ for Vb in volumes:
     Qtc, Fc, f3 = alignment(Vb)
     gd = group_delay_ms(f, Fc, Qtc)
     results[Vb] = (Qtc, Fc, f3, gd)
-    tag = "  <- target" if Vb == highlight else ""
+    tag = "  <- cabinet.scad" if Vb == highlight else ""
     print(f"{Vb:>7} {Qtc:>6.3f} {Fc:>8.1f} {f3:>8.1f} {gd.max():>12.1f}{tag}")
 
 fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(9, 8.2), sharex=True)
@@ -76,8 +78,8 @@ ax1.grid(True, which="both", alpha=0.25); ax1.legend(fontsize=7.5, loc="lower ri
 
 ax2.set_ylabel("Group delay [ms]"); ax2.set_xlabel("Frequency [Hz]")
 ax2.set_xlim(10, 300); ax2.grid(True, which="both", alpha=0.25)
-ax2.text(11, 0.3, "Qtc < 0.707 -> no peaking; group delay stays low and smooth.\n"
-                  "69 -> 85 L barely moves Fc/Qtc: the alignment is robust to build tolerance.",
+ax2.text(11, 0.3, "Qtc close to 0.707 -> no peaking; group delay stays low and smooth.\n"
+                  "75 -> 100 L moves Fc by about 4 Hz: the alignment is robust to build tolerance.",
          fontsize=8, color="0.3", va="bottom")
 
 out = os.path.join(os.path.dirname(__file__), "plots", "bass_volume_compare.png")

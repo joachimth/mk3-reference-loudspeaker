@@ -86,11 +86,11 @@ other.
 | Parameter | Value |
 |---|---|
 | Woofers | 2 × GRS 12SW-4HE (push-push, side-mounted, 12" high excursion) |
-| Midrange | ScanSpeak 18W/4424G00 (sealed mid chamber ~13 L) |
+| Midrange | ScanSpeak 18W/4424G00 (sealed mid chamber ~11 L net) |
 | Tweeter | SB Acoustics SB26STAC-C000-4 (bare dome, waveguide-loaded) |
 | Tweeter waveguide | `cad/waveguide.scad` |
-| Cabinet | 320 × 380 × 1180 mm, 22 mm birch plywood, R19 front roundovers |
-| Bass volume | ~65 L sealed (under divider plate, DD-016), sealed Fc ~41 Hz → 28 Hz via LT, Qtc ~0.707 |
+| Cabinet | 320 × 420 × 1180 mm, 22 mm birch plywood, R19 front roundovers |
+| Bass volume | ~93.5 L sealed (under divider plate, DD-019), sealed Fc ~36 Hz → 28 Hz via LT, Qtc ~0.71 → 0.707 |
 | Bass/mid xover | 200 Hz BW4 |
 | Mid/tweeter xover | 1100 Hz LR4 |
 | Mid/tweeter c-c | 165 mm |
@@ -156,8 +156,8 @@ still be new artifact types — confirm scope before creating those.
 ## Domain glossary (quick reference)
 
 - **Push-push** — two woofers mounted on opposite sides, wired so cones move
-  outward together, cancelling cabinet reaction forces. The rear/opposite driver
-  is wired reversed polarity to achieve this (see Chapter 8).
+  outward together, cancelling cabinet reaction forces. The two
+  drivers face outward and get the same polarity (see Chapter 8).
 - **Spinorama** — the standardized set of curves (on-axis, listening window,
   early reflections, sound power, predicted in-room, directivity index).
 - **Waveguide** — the project's custom ~212 mm-mouth non-horn-loaded waveguide

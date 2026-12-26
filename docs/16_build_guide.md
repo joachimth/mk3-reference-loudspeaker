@@ -14,7 +14,7 @@ See also: [BUILD_LOG.md](../BUILD_LOG.md) for the running construction log.
 
 Before starting the build:
 
-- [ ] Finalize cabinet CAD drawings
+- [ ] Use the drawings for the 320 × 420 × 1180 mm cabinet (DD-019), not older ones
 - [ ] Verify all driver dimensions (cutout, frame, mounting depth)
 - [ ] Verify waveguide CAD and print prototype
 - [ ] Confirm mid chamber dimensions
@@ -29,7 +29,7 @@ Before starting the build:
 
 | Item | Specification | Quantity |
 |---|---|---|
-| Birch plywood | 22 mm, grade BB or better | ~3-4 sheets (1220×2440 mm) |
+| Birch plywood | 22 mm, grade BB or better | ~2.35 m² of parts per cabinet; see `assets/drawings/cut_list.svg` |
 | Wood glue | PVA or similar | 1 bottle |
 | Clamps | Various sizes | As needed |
 | Sandpaper | 80/120/180/240 grit | Assorted |
@@ -70,33 +70,31 @@ Before starting the build:
 
 1. Cut all cabinet panels to final dimensions from plywood sheet
 2. Cut mid chamber panels
-3. Cut shelf/window brace panels
+3. Cut the three ring shelves and the brace bars
 4. Label all panels
 5. Check fit (dry assembly without glue)
 
 ### Phase 2: Driver cutouts
 
-1. Cut woofer cutouts on side panels (284 mm diameter per GRS 12SW-4HE datasheet — verify on physical driver first)
+1. Cut woofer cutouts on side panels (282 mm diameter for the Ø280 mm basket in the GRS 12SW-4HE drawing — verify on physical driver first)
 2. Cut midrange cutout on front baffle
 3. Cut waveguide cutout on front baffle
 4. Cut terminal/amplifier cutout on rear panel
 5. Deburr and sand all cutouts smooth
 
-### Phase 3: Mid chamber assembly
+### Phase 3: Mid chamber
 
-1. Assemble mid chamber sub-enclosure (panels + glue)
-2. Seal all mid chamber joints with glue
-3. Test fit into main cabinet
-4. Line mid chamber interior with damping material
-5. Install midrange threaded inserts in front baffle
+1. Cut the divider plate and bevel its front and back edges to 19°
+2. Test fit it between the side panels (front ~985 mm, back ~1114 mm above the bottom)
+3. Install midrange threaded inserts in the front baffle
 
 ### Phase 4: Main cabinet assembly
 
-1. Glue bottom panel to front and rear panels
-2. Add side panels
-3. Install window brace(s) in bass chamber
-4. Install shelf brace at mid chamber location
-5. Glue top panel
+1. Lay one side panel flat and glue the bottom, top and back to it
+2. Glue in the three ring shelves (160, 330 and 730 mm), the two brace bars (520 mm) and the divider plate
+3. Glue on the second side panel
+4. Seal every joint of the divider plate from both sides through the front opening
+5. Glue on the front
 6. Clamp and let cure fully (24 h minimum)
 7. Check all joints for gaps, fill if needed
 
@@ -104,23 +102,23 @@ Before starting the build:
 
 1. Apply bitumen pads to inside faces of all bass chamber panels
 2. Apply acoustic fill (moderate amount) to bass chamber
-3. Do not fill near woofer ports or in woofer path
+3. Keep the fill clear of the woofers and the vents in their magnets
 4. Seal any remaining gaps around brace edges
 
 ### Phase 6: Woofer installation
 
 1. Install threaded inserts in side panels at woofer positions
-2. Apply gasket tape around woofer cutouts (284 mm)
-3. Install lower woofer (GRS 12SW-4HE)
-4. Install upper woofer (GRS 12SW-4HE)
+2. Apply gasket tape around woofer cutouts (282 mm)
+3. Install the woofer in the left side panel (GRS 12SW-4HE)
+4. Install the woofer in the right side panel at the same height
 5. Check push-push wiring polarity (battery test) — both cones must move in the same direction
-6. Verify the coupling block (h=20 mm, r=55 mm) bridges the ~4 mm magnet gap without obstructing air flow
+6. Verify the coupling block (24 mm long, Ø110 mm) bridges the ~24 mm magnet gap without covering the magnet vents
 7. Run wiring to terminal area
 
 ### Phase 7: Mid chamber installation
 
-1. Install mid chamber into cabinet
-2. Seal mid chamber to front baffle and side walls
+1. Line the mid chamber with damping material
+2. Check that it is airtight towards the bass chamber
 3. Install midrange (ScanSpeak 18W/4424G00) with gasket tape
 4. Run midrange wiring to terminal area
 
@@ -166,8 +164,8 @@ Before starting the build:
 | Mid chamber not fully sealed | Check all joints with smoke test or listen for leaks |
 | Push-push wiring reversed | Battery polarity test before full assembly |
 | SB26STAC distortion too high at 1100 Hz | Measure before committing to crossover frequency (expected comfortable — 350 Hz Fs margin) |
-| Woofer mounting depth too deep for 22 mm wall | Verify GRS 12SW-4HE spec (~136 mm total depth); opposed magnet gap is only ~4 mm — check basket profile |
-| R50 roundovers - router tear-out | Sharp bit, slow passes, backing board |
+| Woofer mounting depth too deep for 22 mm wall | Verify GRS 12SW-4HE spec (148 mm behind the flange, 160 mm overall); the opposed magnet gap is ~24 mm — check it on the drivers |
+| R19 roundovers - router tear-out | Sharp bit, slow passes, backing board |
 | Waveguide print warping | Use PETG, print flat, allow to cool slowly |
 
 ---

@@ -18,7 +18,7 @@ All drawings are parametric — they parse dimensions directly from the SCAD sou
 | `side_panel.svg` | Side panel with woofer cutout + pilot holes | `cabinet.scad` |
 | `cut_list.svg` | Panel cut list with dimensions + quantities | `cabinet.scad` |
 | `assembly_dims.svg` | Assembly measurement drawing (heights, spacing, edges) | `cabinet.scad` |
-| `panel_*.svg` (7 files) | Individual panel cut drawings (front baffle, sides, top, bottom, back, divider, shelf brace) | `cabinet.scad` |
+| `panel_*.svg` (9 files) | Individual panel cut drawings (front baffle, sides, top, bottom, back, divider, shelf brace, woofer brace) | `cabinet.scad` |
 
 All SVGs are written to `assets/drawings/`.
 
@@ -36,11 +36,11 @@ python3 scripts/generate_drawings.py --outdir /tmp/     # custom output director
 The script reads OpenSCAD files and extracts numeric variables using regex:
 
 ```python
-_parse_var(text, "W")      # Extract: W = 300;
+_parse_var(text, "W")      # Extract: W = 320;
 _parse_list(text, "shelf_zs")  # Extract: shelf_zs = [200, 400, 600];
 ```
 
-This keeps drawings synchronized with the CAD model — if you change `W = 300` to `W = 320` in `cabinet.scad`, the next run regenerates all drawings with the new width.
+This keeps drawings synchronized with the CAD model — if you change `W = 320` in `cabinet.scad`, the next run regenerates all drawings with the new width.
 
 ### 2. SVG Class
 

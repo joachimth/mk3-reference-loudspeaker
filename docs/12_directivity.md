@@ -43,13 +43,13 @@ The custom SB26STAC waveguide (`cad/waveguide.scad`) is designed to provide dire
 
 Two vertically separated drivers produce an interference pattern in the vertical plane at frequencies where their separation is comparable to the wavelength. This appears as a lobe structure in the vertical polar plot.
 
-The 140 mm c-c spacing and 1100 Hz crossover were selected together to minimize the lobing impact within the ±15° listening window. See Chapter 11 for quantitative analysis.
+The c-c spacing (now 165 mm, DD-016; 140 mm in the first simulations) and 1100 Hz crossover were selected together to minimize the lobing impact within the ±15° listening window. See Chapter 11 for quantitative analysis.
 
 ### Cabinet diffraction
 
 The edges of the cabinet cause sound waves to diffract, adding a second source of radiation at the edge. This produces ripple in both the on-axis and off-axis responses, particularly in the 500-5000 Hz range depending on cabinet dimensions.
 
-The R50 front edge roundovers minimize diffraction by presenting a smooth curve rather than a sharp edge to the propagating wavefront. Larger roundovers produce smoother diffraction.
+The R19 front edge roundovers minimize diffraction by presenting a smooth curve rather than a sharp edge to the propagating wavefront. Larger roundovers produce smoother diffraction.
 
 ### Driver beaming
 
@@ -64,8 +64,8 @@ The ScanSpeak 18W/4424G00 begins to beam above approximately 1500-2000 Hz in fre
 | Problem | Solution | Status |
 |---|---|---|
 | Mid/tweeter directivity mismatch | Custom SB26STAC waveguide | In development |
-| Vertical lobing | 140 mm c-c + 1100 Hz crossover | Simulated |
-| Cabinet diffraction | R50 front roundovers | Selected |
+| Vertical lobing | 165 mm c-c + 1100 Hz crossover | Simulated |
+| Cabinet diffraction | R19 front roundovers | Selected |
 | Midrange beaming | Cross at 1100 Hz | Simulated |
 
 ---
@@ -79,7 +79,7 @@ The simplified simulations explored multiple combinations of:
 
 Key finding: **lower crossover frequency and shorter c-c spacing produced more consistent benefit than larger waveguide mouth diameter.**
 
-The SB26STAC waveguide with 1100 Hz and 140 mm c-c is the current best candidate. This must be verified with real measurements of the physical prototype.
+The SB26STAC waveguide with 1100 Hz and 165 mm c-c (DD-016) is the current best candidate. This must be verified with real measurements of the physical prototype.
 
 ---
 

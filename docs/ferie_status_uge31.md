@@ -1,5 +1,8 @@
 # Mk3 Prototype — Status før ferie (uge 31-33)
 
+> **Forældede mål:** status fra juli 2026. Kabinettet er nu 320 × 420 × 1180 mm med
+> ca. 93,5 L til bassen (DD-019), ikke de 65 L og de mål, der står herunder.
+
 **Dato:** 25. juli 2026 (lørdag aften)
 **Næste handling:** Første værkstedsdag efter ferie
 

@@ -54,7 +54,7 @@ All frequency response and impedance curves have been extracted from the PDFs in
 |---|---|
 | [GRS-12SW-4HE.pdf](GRS-12SW-4HE.pdf) | Official GRS spec sheet |
 
-**Key parameters:** Fs=22 Hz, Qts=0.43, Vas=80.4 L, Sd=504 cm², Xmax=12.5 mm (Klippel verified), Bl=16.2 Tm, sensitivity 84.5 dB, 250 W, 4 Ω. Baffle cutout 284 mm. No STEP file from GRS.
+**Key parameters:** Fs=22 Hz, Qts=0.43, Vas=80.4 L, Sd=504 cm², Xmax=12.5 mm, Bl=16.2 Tm, sensitivity 84.5 dB, 250 W, 4 Ω. Cutout 282 mm (Ø280 mm basket, Ø295 mm bolt circle). No STEP file from GRS.
 
 Frequency response / impedance / T/S params CSV extraction pending (spec sheet uses embedded custom fonts that block text extraction — see `DATASHEET_EXTRACTION_PLAN.md`).
 

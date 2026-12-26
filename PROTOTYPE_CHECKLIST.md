@@ -52,7 +52,7 @@
 
 | Driver | Cutout diameter | Status | Verify from |
 |---|---|---|---|
-| GRS 12SW-4HE (woofer) | ø284 mm | ⚠️ Estimate from datasheet (embedded fonts block text extraction) | ☐ Caliper on physical unit |
+| GRS 12SW-4HE (woofer) | ø282 mm | From the manufacturer's drawing (Ø280 mm basket, Ø295 mm bolt circle) | ☐ Caliper on physical unit |
 | ScanSpeak 18W/4424G00 (mid) | Ø144.3 mm (Ø179.2 faceplate) | From official datasheet + cad/midrange.scad | ☐ Verify anyway |
 | SB26STAC waveguide mouth (baffle aperture) | from SCAD | ✅ Auto-propagating from waveguide.scad | ☐ Measure printed part |
 
@@ -100,7 +100,7 @@ The cabinet CAD is fully parametric. Once these 3 steps are done:
 1. Order drivers (2× GRS, 1× 18W/4424G00, 1× SB26STAC-C000-4 per speaker)
 2. DSP: MiniDSP 4×10 HD — the files and steps in `dsp-configs/README.md`; check the tweeter's high-pass before the tweeter is connected
 3. Follow `docs/16_build_guide.md` — 10 phases, build log in `BUILD_LOG.md`
-4. 22 mm birch plywood, ~4 sheets per pair
+4. 22 mm birch plywood, ~4.7 m² of parts per pair (see `assets/drawings/cut_list.svg`)
 
 ---
 
@@ -109,7 +109,7 @@ The cabinet CAD is fully parametric. Once these 3 steps are done:
 | Model | File | Notes |
 |---|---|---|
 | `cad/waveguide.scad` | primary | SB26STAC waveguide: BCD 88.5 mm, throat 32 mm (caliper-verified), recess 43 mm. STL rendered, manifold. Waveguide mockup printed and impedance-verified. |
-| `cad/cabinet.scad` | shared | Fully dynamic from waveguide.scad; W300 D420 H1180, 65 L bass chamber, 5.7 L mid chamber. Updated for GRS 12SW-4HE (284 mm cutout). |
+| `cad/cabinet.scad` | shared | Fully dynamic from waveguide.scad; W320 D420 H1180, ~93.5 L bass chamber, ~11 L mid chamber (DD-019), 282 mm woofer cutout. |
 
 **Don't cut panels from SCAD outputs until parts are physically verified.**
 
@@ -119,7 +119,7 @@ The cabinet CAD is fully parametric. Once these 3 steps are done:
 
 | Item | Value |
 |---|---|
-| Cabinet W×D×H | 300 × 420 × 1180 mm (22 mm birch ply, locked Jul 8) |
+| Cabinet W×D×H | 320 × 420 × 1180 mm (22 mm birch ply, DD-019) |
 | Woofer (each) | GRS 12SW-4HE, 4 Ω, 12" high excursion, side-mounted push-push |
 | Woofer centers | ~520 mm from bottom, opposed at same height |
 | Midrange | ScanSpeak 18W/4424G00, 4 Ω |

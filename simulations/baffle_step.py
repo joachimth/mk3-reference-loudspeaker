@@ -10,13 +10,13 @@ shortest path from the driver to the nearest cabinet edge.
 
 This script uses the Vanderkooy / Keele approximation:
 
-    H_bs(f) = (1 + j * f/f_bs) / (j * f/f_bs)    [minimum-phase form]
+    H_bs(f) = (0.5 + j * f/f_bs) / (1 + j * f/f_bs)    [minimum-phase form]
 
     where  f_bs = c / (2 * pi * a)
     and    a    = mean path from driver centre to all baffle edges
 
-For v9 cabinet (w=300, d=420 mm, from cad/cabinet.scad):
-    Side woofers:   a = D/2 = 190 mm (f_bs = 287 Hz)
+For the v9 cabinet (w=320, d=420 mm, from cad/cabinet.scad):
+    Side woofers:   a = D/2 = 210 mm (f_bs = 260 Hz)
     Front mid/tweeter: a = W/2 = 160 mm (f_bs = 341 Hz)
     See simulations/cabinet_params.py for the parsed values.
 
@@ -40,14 +40,16 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-# --- Cabinet geometry (v6b) ---
+from cabinet_params import W, D
+
+# --- Cabinet geometry (cad/cabinet.scad) ---
 c      = 343.0     # speed of sound, m/s
-w_mm   = 300.0     # external cabinet width, mm
-d_mm   = 370.0     # external cabinet depth, mm
+w_mm   = W         # external cabinet width, mm
+d_mm   = D         # external cabinet depth, mm
 
 # Mean baffle-edge distance (half-width limiting; depth secondary)
-a_h = (w_mm / 2) * 1e-3    # 150 mm  — horizontal edge, dominant
-a_d = (d_mm / 2) * 1e-3    # 185 mm  — depth edge
+a_h = (w_mm / 2) * 1e-3    # 160 mm  — horizontal edge, dominant
+a_d = (d_mm / 2) * 1e-3    # 210 mm  — depth edge
 a_mean = np.sqrt((a_h**2 + a_d**2) / 2.0)  # geometric mean
 
 f_bs_h    = c / (2.0 * np.pi * a_h)    # Hz, horizontal-only edge
@@ -60,12 +62,9 @@ print(f"Mean path  a_mean = {a_mean*1000:.1f} mm  →  f_bs = {f_bs_mean:.1f} Hz
 def baffle_step_dB(f, a):
     """Vanderkooy single-pole baffle-step response, dB relative to infinite baffle."""
     f_bs = c / (2.0 * np.pi * a)
-    H    = (1.0 + 1j * f / f_bs) / (1j * f / f_bs)
-    # Normalise so high-freq → 0 dB
-    H_inf = 1.0   # |H| → 1 as f → ∞
-    return 20.0 * np.log10(np.abs(H) / H_inf) - 20.0 * np.log10(2.0)
-    # The -20*log10(2) = -6.02 dB offset ensures the model asymptotes to
-    # 0 dB at high frequency and -6 dB at DC (matching the 4π→2π transition).
+    x = 1j * f / f_bs
+    return 20.0 * np.log10(np.abs((0.5 + x) / (1.0 + x)))
+    # -6 dB at DC (4π) to 0 dB at high frequency (2π), as in cabinet_params.py.
 
 
 # Frequency grid
@@ -74,7 +73,8 @@ f = np.logspace(np.log10(20), np.log10(20000), 1200)
 bs_h    = baffle_step_dB(f, a_h)
 bs_mean = baffle_step_dB(f, a_mean)
 
-# Correction shelf: a first-order boost of +6 dB @DC, -3 dB @ f_bs
+# Correction shelf: a first-order boost of +6 dB @DC. With its corner at f_bs/2
+# it is the inverse of the step.
 def shelf_correction(f, f_bs, gain_dB=6.0):
     """First-order shelving boost (low-shelving EQ for DSP baffle-step correction)."""
     g  = 10.0 ** (gain_dB / 20.0)
@@ -84,7 +84,7 @@ def shelf_correction(f, f_bs, gain_dB=6.0):
     H  = (1j * w / w0 + g) / (1j * w / w0 + 1.0)
     return 20.0 * np.log10(np.abs(H))
 
-shelf_mean = shelf_correction(f, f_bs_mean, gain_dB=6.0)
+shelf_mean = shelf_correction(f, f_bs_mean / 2, gain_dB=6.0)
 corrected  = bs_mean + shelf_mean   # net: step + correction
 
 # --- Plot ---
@@ -99,7 +99,7 @@ ax.axhline(-6.0, color="0.5", ls=":", lw=1)
 ax.axvline(f_bs_mean, color="tab:red", ls="--", lw=1, alpha=0.5)
 ax.text(f_bs_mean * 1.07, -5.5, f"f_bs = {f_bs_mean:.0f} Hz", fontsize=8, color="tab:red")
 ax.set_ylabel("Baffle-step loss [dB]")
-ax.set_title("Baffle-step diffraction — v9 cabinet (300 mm wide, 420 mm deep)")
+ax.set_title(f"Baffle-step diffraction — v9 cabinet ({w_mm:.0f} mm wide, {d_mm:.0f} mm deep)")
 ax.set_ylim(-8, 1)
 ax.legend(fontsize=8)
 ax.grid(True, which="both", alpha=0.25)
@@ -107,7 +107,7 @@ ax.grid(True, which="both", alpha=0.25)
 # Panel 2: DSP shelf correction
 ax = axes[1]
 ax.semilogx(f, shelf_mean, lw=2.2, color="forestgreen",
-            label=f"Shelf EQ +6 dB / f_bs={f_bs_mean:.0f} Hz (canonical starting point)")
+            label=f"Shelf EQ +6 dB, corner {f_bs_mean / 2:.0f} Hz (canonical starting point)")
 ax.semilogx(f, bs_mean,   lw=1.4, color="tab:red",    ls="--", alpha=0.7, label="Step (uncompensated)")
 ax.axhline(0, color="0.5", ls=":", lw=1)
 ax.set_ylabel("EQ correction [dB]")

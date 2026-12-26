@@ -28,7 +28,7 @@ The primary bracing strategy for this design is a combination of:
 Shelf braces are full-width panels of plywood installed horizontally inside the cabinet. They are primarily used to:
 
 - Stiffen the side panels by reducing their free span
-- Create the top boundary of the mid chamber
+- Separate the mid chamber from the bass chamber (the tilted divider plate)
 - Add mass and rigidity to the cabinet structure
 
 For the push-push woofer placement (both woofers opposed at the same height, ~520 mm nominal), a shelf brace near the woofer line may be considered for bracing the woofer cutout areas in the side panels.
@@ -76,14 +76,22 @@ In addition to structural bracing, internal damping material is applied to the b
 - **Bitumen or constrained-layer damping pads** - adhered to the inside faces of the panels, increasing the effective damping of panel resonances
 - **Acoustic fill** - open-cell foam, mineral wool, or long-fiber polyester in the bass chamber to moderate the Q of the bass alignment and reduce standing waves
 
-The level of bass chamber fill affects the acoustic volume: heavily stuffed chambers can appear acoustically larger than their physical dimensions. For a sealed design targeting Qtc ~0.707 (via Linkwitz Transform from a sealed Qtc ~0.76), moderate fill is recommended. The precise fill level is best optimized by measurement after the prototype is built.
+The level of bass chamber fill affects the acoustic volume: heavily stuffed chambers can appear acoustically larger than their physical dimensions. For a sealed design targeting Qtc ~0.707 (via Linkwitz Transform from a sealed Qtc ~0.71), moderate fill is recommended. The precise fill level is best optimized by measurement after the prototype is built.
 
 ---
 
-## Brace layout (to be finalized in CAD)
+## Brace layout (as in `cad/cabinet.scad`)
+
+Heights are from the outside of the bottom panel.
 
 | Location | Type | Purpose |
 |---|---|---|
+| 160, 330 and 730 mm | Ring shelves, 276 × 376 mm with a 45 mm rim and an open centre | Stiffen all four sides and keep the bass volume shared |
+| 520 mm, behind the front and in front of the back | Two brace bars, 70 mm deep and 44 mm high (two layers of 22 mm) | Tie the side panels together beside the woofers |
+| 520 mm, between the magnets | Coupling block, 24 mm long, Ø110 mm | Tie the two woofer motors together (see Chapter 8) |
+| ~985 mm (front) to ~1114 mm (back) | Tilted divider plate | Separates bass and mid chamber, stiffens the top |
+
+---|---|---|
 | Woofer line (~520 mm, both sides) | Window brace | Stiffen side panels around the opposed woofer cutouts |
 | Mid chamber top | Shelf brace | Top wall of mid chamber, separates bass/mid |
 | Opposed magnet gap (~520 mm) | Coupling block | Tie the two woofer motors together (see Chapter 8) |
@@ -94,8 +102,7 @@ The level of bass chamber fill affects the acoustic volume: heavily stuffed cham
 
 ## Open items
 
-- Finalize brace positions in CAD model
 - Calculate panel resonant frequencies with and without bracing (FEM or estimate)
 - Select damping pad material and adhesive
 - Determine internal fill type and quantity
-- Confirm that brace positions do not interfere with woofer mounting depths
+- Confirm on the physical drivers that the bars and shelves clear the woofers

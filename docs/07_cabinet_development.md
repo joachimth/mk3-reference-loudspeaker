@@ -1,10 +1,8 @@
 # Chapter 7 - Cabinet Development
 
-> **UPDATE Jul 8, 2026:** Cabinet dimensions locked at **W300 × D420 × H1180 mm**
-> (commit 27850dc). The 320 mm width discussed below was the v9 design at the
-> time of writing. It was later reduced to 300 mm after verifying 12SW magnet
-> clearance at 256 mm internal width. Bass volume is ~65 L (not 75 L as stated
-> below). This chapter is kept as design history.
+> The cabinet is **320 × 420 × 1180 mm**
+> ([DD-019](../DESIGN_DECISIONS.md)). It stood as 300 mm wide in the drawings and as
+> 380 mm deep in the documents until 26 December 2026.
 
 ---
 
@@ -26,7 +24,7 @@ The cabinet geometry was developed iteratively across the early concept versions
 | Parameter | Value |
 |---|---|
 | External width | 320 mm |
-| External depth | 380 mm |
+| External depth | 420 mm |
 | External height | 1180 mm |
 | Material | 22 mm birch plywood |
 | Front edge roundovers | R19 (vertical edges) |
@@ -39,20 +37,20 @@ The cabinet geometry was developed iteratively across the early concept versions
 The 320 mm wide front baffle is the current v9 cabinet width. Originally 300 mm
 was selected (DD-007) as the best compromise, but the width was increased to
 320 mm to provide adequate clearance for the opposed GRS 12SW-4HE magnets (only
-~4 mm gap at 276 mm internal width with 300 mm external). The 320 mm width gives
-276 mm + 2×9 mm = improved internal clearance.
+~4 mm between them at 300 mm external, 256 mm internal). At 320 mm the inside is
+276 mm and the magnets are ~24 mm apart.
 
 The 320 mm width is the best compromise between:
 
 - **Directivity:** A narrower baffle reduces baffle diffraction effects at high frequencies. 280 mm was investigated but showed only small additional benefits over 300 mm (the original DD-007 width).
 - **Diffraction:** The R19 roundovers on the 320 mm baffle smooth diffraction more than was achievable on the narrower 280 mm version with practical roundover radii.
 - **Mechanical fit:** 320 mm provides enough width for the waveguide and the woofer cutouts while leaving adequate material for the box sides and bracing.
-- **Cabinet volume:** 320 mm provides more internal volume than 280 mm, easing the ~65 L bass chamber requirement (volume under the divider plate).
+- **Cabinet volume:** 320 mm provides more internal volume than 280 mm, which gives the ~93.5 L bass chamber (volume under the divider plate).
 - **Visual proportion:** 320 mm is a reasonable proportion for a tall reference loudspeaker.
 
 ---
 
-## R50 front edge roundovers
+## R19 front edge roundovers
 
 The R19 vertical front roundovers (revised from R50 in v9 — see DD-016 and
 CHANGELOG) were selected from a comparison of R20, R30, R40, R50, and R70 radii in simplified diffraction simulation.
@@ -67,13 +65,13 @@ The roundover applies to the vertical front edges only. The horizontal top and b
 
 ### Tweeter / waveguide
 
-The waveguide is mounted at the top of the driver array on the front baffle. The tweeter dome center is approximately 140 mm above the midrange center.
-
-Exact height from the cabinet top is to be determined from the final front baffle layout, with the waveguide centered as close to the top as practical while leaving adequate material above the cutout.
+The waveguide is mounted below the midrange, with the dome centre ~901 mm above the
+cabinet bottom.
 
 ### Midrange
 
-The ScanSpeak 18W/4424G00 is mounted directly below the waveguide. The center-to-center spacing to the tweeter is 165 mm (DD-016, physical minimum with these flanges).
+The ScanSpeak 18W/4424G00 is mounted at the top of the baffle, directly above the waveguide, with its centre
+~1065 mm above the cabinet bottom. The center-to-center spacing to the tweeter is 165 mm (DD-016, physical minimum with these flanges).
 
 The midrange operates in a dedicated sealed chamber (see Chapter 9: Volume calculations).
 
@@ -126,17 +124,14 @@ The mechanical tightness of this layout is a known constraint (DD-011). The wave
 | Region | Contents |
 |---|---|
 | Upper section | Mid chamber (~11 L sealed, 18W/4424G00) |
-| Main bass chamber | Bass volume (~65 L net, under divider plate) |
+| Main bass chamber | Bass volume (~93.5 L net, under divider plate) |
 | Woofer positions | Side walls, push-push |
-| Bracing | Shelf, window, vertical (see Chapter 10) |
+| Bracing | Three ring shelves, two brace bars, divider plate (see Chapter 10) |
 
 ---
 
 ## Open items
 
-- Finalize exact external dimensions and tolerances
-- Develop full 2D front baffle layout drawing
 - Verify woofer frame dimensions fit side walls
 - Determine front baffle thickness (single vs. double layer)
 - Confirm waveguide flange dimensions once CAD is complete
-- Generate OpenSCAD or STEP cabinet model

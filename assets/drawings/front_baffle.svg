@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="310.0" height="750.0" viewBox="0 0 310.0 750.0">
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="891" viewBox="0 0 520 891">
 <style>.panel { fill: #f5f0e0; stroke: #333; stroke-width: 1.5; }
 .cutout { fill: none; stroke: #c0392b; stroke-width: 1.2; stroke-dasharray: 6,3; }
 .rebate { fill: #faebe0; stroke: #e67e22; stroke-width: 1.0; stroke-dasharray: 4,2; }
@@ -16,62 +16,67 @@
 .arrow { stroke: #2980b9; stroke-width: 0.8; fill: #2980b9; }
 .center-line { stroke: #888; stroke-width: 0.5; stroke-dasharray: 8,3,2,3; }
 </style>
-<rect width="310.0" height="750.0" fill="white"/>
-<rect x="80.0" y="80.0" width="150.0" height="590.0" rx="9.5" ry="9.5" class="panel"/>
-<text x="15.0" y="25.0" class="title-text">Mk3 Front Baffle —</text>
-<text x="15.0" y="43.0" class="title-text">Cutout &amp; Hole Layout</text>
-<text x="15.0" y="44.0" class="subtitle">Panel: 300 × 1180 mm, 22 mm birch</text>
-<text x="15.0" y="57.0" class="subtitle">ply, R19 front edges</text>
-<circle cx="155.0" cy="137.5" r="44.8" class="rebate"/>
-<circle cx="155.0" cy="137.5" r="36.3" class="cutout"/>
-<line x1="147.0" y1="137.5" x2="163.0" y2="137.5" class="center-line"/>
-<line x1="155.0" y1="129.5" x2="155.0" y2="145.5" class="center-line"/>
-<circle cx="191.2" cy="158.4" r="1.5" class="pilot"/>
-<circle cx="155.0" cy="179.2" r="1.5" class="pilot"/>
-<circle cx="118.8" cy="158.4" r="1.5" class="pilot"/>
-<circle cx="118.8" cy="116.6" r="1.5" class="pilot"/>
-<circle cx="155.0" cy="95.8" r="1.5" class="pilot"/>
-<circle cx="191.2" cy="116.6" r="1.5" class="pilot"/>
-<text x="155.0" y="80.7" class="label-driver">18W/4424G00  Ø145 cut  Ø179 rebate  6×Ø5.3</text>
-<rect x="94.2" y="183.5" width="121.5" height="72.0" rx="2.0" ry="2.0" class="rebate"/>
-<circle cx="102.0" cy="187.5" r="1.5" class="pilot"/>
-<circle cx="102.0" cy="251.5" r="1.5" class="pilot"/>
-<circle cx="208.0" cy="187.5" r="1.5" class="pilot"/>
-<circle cx="208.0" cy="251.5" r="1.5" class="pilot"/>
-<line x1="147.0" y1="219.5" x2="163.0" y2="219.5" class="center-line"/>
-<line x1="155.0" y1="211.5" x2="155.0" y2="227.5" class="center-line"/>
-<text x="155.0" y="269.5" class="label-driver">SB26STAC  242×143 recess  4×Ø3 pilot</text>
-<line x1="80.0" y1="670.0" x2="80.0" y2="655.0" class="dim-line"/>
-<line x1="230.0" y1="670.0" x2="230.0" y2="655.0" class="dim-line"/>
-<line x1="80.0" y1="655.0" x2="230.0" y2="655.0" class="dim-line"/>
-<polygon points="80.0,655.0 84.0,653.0 84.0,657.0" class="arrow"/>
-<polygon points="230.0,655.0 226.0,653.0 226.0,657.0" class="arrow"/>
-<text x="155.0" y="651.0" class="dim-text">300</text>
-<line x1="100.0" y1="80.0" x2="115.0" y2="80.0" class="dim-line"/>
-<line x1="100.0" y1="670.0" x2="115.0" y2="670.0" class="dim-line"/>
-<line x1="115.0" y1="80.0" x2="115.0" y2="670.0" class="dim-line"/>
-<polygon points="115.0,80.0 113.0,84.0 117.0,84.0" class="arrow"/>
-<polygon points="115.0,670.0 113.0,666.0 117.0,666.0" class="arrow"/>
-<text x="129.0" y="375.0" class="dim-text-v" transform="rotate(-90 129.0 375.0)">1180</text>
-<line x1="70.0" y1="670.0" x2="85.0" y2="670.0" class="dim-line"/>
-<line x1="70.0" y1="137.5" x2="85.0" y2="137.5" class="dim-line"/>
-<line x1="85.0" y1="670.0" x2="85.0" y2="137.5" class="dim-line"/>
-<polygon points="85.0,670.0 83.0,674.0 87.0,674.0" class="arrow"/>
-<polygon points="85.0,137.5 83.0,133.5 87.0,133.5" class="arrow"/>
-<text x="99.0" y="403.8" class="dim-text-v" transform="rotate(-90 99.0 403.8)">z=1065</text>
-<line x1="105.0" y1="670.0" x2="120.0" y2="670.0" class="dim-line"/>
-<line x1="105.0" y1="219.5" x2="120.0" y2="219.5" class="dim-line"/>
-<line x1="120.0" y1="670.0" x2="120.0" y2="219.5" class="dim-line"/>
-<polygon points="120.0,670.0 118.0,674.0 122.0,674.0" class="arrow"/>
-<polygon points="120.0,219.5 118.0,215.5 122.0,215.5" class="arrow"/>
-<text x="134.0" y="444.8" class="dim-text-v" transform="rotate(-90 134.0 444.8)">z=901</text>
-<line x1="235.8" y1="137.5" x2="250.8" y2="137.5" class="dim-line"/>
-<line x1="235.8" y1="219.5" x2="250.8" y2="219.5" class="dim-line"/>
-<line x1="250.8" y1="137.5" x2="250.8" y2="219.5" class="dim-line"/>
-<polygon points="250.8,137.5 248.8,141.5 252.8,141.5" class="arrow"/>
-<polygon points="250.8,219.5 248.8,215.5 252.8,215.5" class="arrow"/>
-<text x="264.8" y="178.5" class="dim-text-v" transform="rotate(-90 264.8 178.5)">cc=164</text>
-<line x1="155.0" y1="75.0" x2="155.0" y2="675.0" class="center-line"/>
-<text x="80.0" y="720.0" class="note">Red dashed: cutout Orange:</text>
-<text x="80.0" y="733.0" class="note">rebate Dots: pilot Ø3</text>
+<rect width="520" height="891" fill="white"/>
+<text x="15.0" y="24.0" class="title-text">Mk3 Front Baffle — Cutout &amp; Hole Layout</text>
+<text x="15.0" y="42.0" class="subtitle">320 × 1180 mm, 22 mm ply, seen from the front</text>
+<text x="15.0" y="752.0" class="note">Midrange 18W/4424G00: hole Ø145.3, rebate Ø179.9 × 5.2 deep, 6 pilots Ø3 on Ø167.</text>
+<text x="15.0" y="765.0" class="note">Waveguide: recess 242.5 × 143.5 × 5 deep, corners R4, 4 pilots Ø3 at 212 × 128.</text>
+<text x="15.0" y="778.0" class="note">Waveguide hole is tapered: 219 × 129 at the recess bottom, 169 × 100 at the inside face.</text>
+<text x="15.0" y="791.0" class="note">Round the two vertical front edges R19 (dash-dot lines) after gluing. Top and bottom stay</text>
+<text x="15.0" y="804.0" class="note">   square.</text>
+<text x="15.0" y="817.0" class="note">Red dashed: through cut. Orange: rebate or taper. Dots: pilots. Test each cut on the real part</text>
+<text x="15.0" y="830.0" class="note">   first.</text>
+<rect x="180.0" y="90.0" width="160.0" height="590.0" class="panel"/>
+<line x1="189.5" y1="90.0" x2="189.5" y2="680.0" class="center-line"/>
+<line x1="330.5" y1="90.0" x2="330.5" y2="680.0" class="center-line"/>
+<circle cx="260.0" cy="147.5" r="45.0" class="rebate"/>
+<circle cx="260.0" cy="147.5" r="36.3" class="cutout"/>
+<line x1="252.0" y1="147.5" x2="268.0" y2="147.5" class="center-line"/>
+<line x1="260.0" y1="139.5" x2="260.0" y2="155.5" class="center-line"/>
+<circle cx="296.2" cy="168.4" r="1.5" class="pilot"/>
+<circle cx="260.0" cy="189.2" r="1.5" class="pilot"/>
+<circle cx="223.8" cy="168.4" r="1.5" class="pilot"/>
+<circle cx="223.8" cy="126.6" r="1.5" class="pilot"/>
+<circle cx="260.0" cy="105.8" r="1.5" class="pilot"/>
+<circle cx="296.2" cy="126.6" r="1.5" class="pilot"/>
+<rect x="199.4" y="193.6" width="121.2" height="71.8" rx="2.0" ry="2.0" class="rebate"/>
+<ellipse cx="260.0" cy="229.5" rx="54.9" ry="32.3" class="rebate"/>
+<ellipse cx="260.0" cy="229.5" rx="42.1" ry="25.0" class="cutout"/>
+<line x1="252.0" y1="229.5" x2="268.0" y2="229.5" class="center-line"/>
+<line x1="260.0" y1="221.5" x2="260.0" y2="237.5" class="center-line"/>
+<circle cx="207.0" cy="197.5" r="1.5" class="pilot"/>
+<circle cx="207.0" cy="261.5" r="1.5" class="pilot"/>
+<circle cx="313.0" cy="197.5" r="1.5" class="pilot"/>
+<circle cx="313.0" cy="261.5" r="1.5" class="pilot"/>
+<line x1="180.0" y1="682.0" x2="180.0" y2="712.0" class="dim-line"/>
+<line x1="340.0" y1="682.0" x2="340.0" y2="712.0" class="dim-line"/>
+<line x1="180.0" y1="708.0" x2="340.0" y2="708.0" class="dim-line"/>
+<polygon points="180.0,708.0 184.0,706.0 184.0,710.0" class="arrow"/>
+<polygon points="340.0,708.0 336.0,706.0 336.0,710.0" class="arrow"/>
+<text x="260.0" y="704.0" class="dim-text">W=320</text>
+<line x1="178.0" y1="90.0" x2="152.0" y2="90.0" class="dim-line"/>
+<line x1="178.0" y1="680.0" x2="152.0" y2="680.0" class="dim-line"/>
+<line x1="156.0" y1="90.0" x2="156.0" y2="680.0" class="dim-line"/>
+<polygon points="156.0,90.0 154.0,94.0 158.0,94.0" class="arrow"/>
+<polygon points="156.0,680.0 154.0,676.0 158.0,676.0" class="arrow"/>
+<text x="151.0" y="385.0" class="dim-text-v" transform="rotate(-90 151.0 385.0)">H=1180</text>
+<line x1="178.0" y1="147.5" x2="128.0" y2="147.5" class="dim-line"/>
+<line x1="178.0" y1="680.0" x2="128.0" y2="680.0" class="dim-line"/>
+<line x1="132.0" y1="147.5" x2="132.0" y2="680.0" class="dim-line"/>
+<polygon points="132.0,147.5 130.0,151.5 134.0,151.5" class="arrow"/>
+<polygon points="132.0,680.0 130.0,676.0 134.0,676.0" class="arrow"/>
+<text x="127.0" y="413.8" class="dim-text-v" transform="rotate(-90 127.0 413.8)">z=1065</text>
+<line x1="178.0" y1="229.5" x2="104.0" y2="229.5" class="dim-line"/>
+<line x1="178.0" y1="680.0" x2="104.0" y2="680.0" class="dim-line"/>
+<line x1="108.0" y1="229.5" x2="108.0" y2="680.0" class="dim-line"/>
+<polygon points="108.0,229.5 106.0,233.5 110.0,233.5" class="arrow"/>
+<polygon points="108.0,680.0 106.0,676.0 110.0,676.0" class="arrow"/>
+<text x="103.0" y="454.8" class="dim-text-v" transform="rotate(-90 103.0 454.8)">z=901</text>
+<line x1="342.0" y1="147.5" x2="372.0" y2="147.5" class="dim-line"/>
+<line x1="342.0" y1="229.5" x2="372.0" y2="229.5" class="dim-line"/>
+<line x1="368.0" y1="147.5" x2="368.0" y2="229.5" class="dim-line"/>
+<polygon points="368.0,147.5 366.0,151.5 370.0,151.5" class="arrow"/>
+<polygon points="368.0,229.5 366.0,225.5 370.0,225.5" class="arrow"/>
+<text x="363.0" y="188.5" class="dim-text-v" transform="rotate(-90 363.0 188.5)">cc=164</text>
+<line x1="260.0" y1="85.0" x2="260.0" y2="685.0" class="center-line"/>
 </svg>

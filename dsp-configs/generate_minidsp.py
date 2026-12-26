@@ -182,8 +182,8 @@ def files(args):
 def parser():
     p = argparse.ArgumentParser(description="miniDSP filter files for the Mk3 v9")
     p.add_argument("--out", type=Path, default=Path(__file__).parent / "minidsp-files")
-    p.add_argument("--box-fc", type=float, default=41.0, help="the closed box's resonance before the transform, Hz")
-    p.add_argument("--box-q", type=float, default=0.80, help="the closed box's Qtc before the transform")
+    p.add_argument("--box-fc", type=float, default=36.3, help="the closed box's resonance before the transform, Hz")
+    p.add_argument("--box-q", type=float, default=0.71, help="the closed box's Qtc before the transform")
     p.add_argument("--target-fc", type=float, default=28.0)
     p.add_argument("--target-q", type=float, default=0.707)
     p.add_argument("--subsonic", type=float, default=18.0, help="the woofers' protective high-pass, Hz")

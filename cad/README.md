@@ -127,42 +127,33 @@ backside ribbing for stiffness and edge screws for cabinet mounting.
 
 Dimensions: 285 x 380 x 15 mm. Print flat (backside down).
 
+**It does not fit the current cabinet.** The insert is 285 mm wide and the flat part
+of the 320 mm front is 282 mm between the R19 roundovers. The cabinet model that
+was built around it (`cabinet_v2.scad`) has been withdrawn
+([DD-019](../DESIGN_DECISIONS.md)). The file is kept as a starting point only.
+
 `vis` parameter: `baffel` (print-ready), `fit` (with real drivers), `snit`
 (half-section).
 
 Uses `waveguide.scad` for all waveguide dimensions. Place both files in the
 same directory.
 
-## `cabinet_v2.scad`
-
-Alternative cabinet design using the baffel insert. Same enclosure dimensions,
-bracing, divider plate, and woofer placement as `cabinet.scad`, but the front
-baffle has a single pocket for the 3D-printed insert instead of individual
-driver cutouts in plywood.
-
-This is an **alternative**, not a replacement. Builders who want 3D-printed
-baffle precision without CNC routing complex cutout patterns in plywood should
-use v2. Builders who prefer all-plywood construction should use the original
-`cabinet.scad`.
-
-Uses the same driver models (`GRS-12SW-4HE.scad`, `midrange.scad`,
-`SB26STAC-C000-4.scad`) and `baffel_insert_1.scad`.
-
 ## `cabinet.scad`
 
 A fully parametric **OpenSCAD** model of the enclosure — the cabinet
 geometry for the repo.
 
-- External **300 × 370 × 1080 mm**, 22 mm walls, **R50** front vertical
+- External **320 × 420 × 1180 mm**
+  ([DD-019](../DESIGN_DECISIONS.md)), 22 mm walls, **R19** front vertical
   roundovers (rear edges square).
 - **Side-mounted push-push** woofer cut-outs, opposed at the same height
-  (~520 mm), with the rigid coupling block between the magnets (see
+  (~520 mm), with a rigid 24 mm coupling block between the magnets (see
   [Chapter 8](../docs/08_push_push_bass.md)).
 - Front baffle cut-outs for the **waveguide** (elliptical mouth + rounded flange
   recess, matched to `waveguide.scad`) and the **18W/4424G00** midrange at
   the top of the baffle.
-- `show_internals = true` renders a cut-away with the sealed mid chamber, a
-  window brace at the woofer line and the bass/mid shelf brace.
+- `show_internals = true` renders a cut-away with the sealed mid chamber behind
+  its tilted divider, three ring shelves and two brace bars at the woofer line.
 - `show_waveguide = true` drops the waveguide model into the baffle (it `use`s
   `waveguide.scad`, so keep both files together). The waveguide is seated
   with its mouth poking `wg_through` (default 0.3 mm) **through** the baffle. Its
@@ -184,10 +175,11 @@ overlap is cosmetic for visualisation — it is not a real interference fit.
 - `woofer_z`, `tw_z`, `mid_z` (driver heights) and `cc` set the baffle layout;
   confirm against the real flanges and the bracing layout
   ([Chapter 10](../docs/10_bracing.md)).
-- The mid-chamber box here is **representational** — its net volume must be
-  confirmed at **~5.7 L** from the solid model
-  ([Chapter 9](../docs/09_volume_calculations.md)) before it is trusted.
-- Cut-out diameters (woofer 185, mid 124 mm) are estimates pending datasheet
-  templates.
+- The volumes are echoed when the model is rendered: **~93.5 L** net for the
+  bass and **~11 L** net for the midrange
+  ([Chapter 9](../docs/09_volume_calculations.md)). They are calculated, not
+  measured.
+- Cut-out diameters (woofer Ø282, mid Ø145.3 mm) come from the manufacturers'
+  drawings. Check them on the drivers before cutting.
 
 This is a **dimension-check / visualisation model, not a cut list.**

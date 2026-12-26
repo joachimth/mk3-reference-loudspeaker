@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="370.0" height="750.0" viewBox="0 0 370.0 750.0">
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="865" viewBox="0 0 520 865">
 <style>.panel { fill: #f5f0e0; stroke: #333; stroke-width: 1.5; }
 .cutout { fill: none; stroke: #c0392b; stroke-width: 1.2; stroke-dasharray: 6,3; }
 .rebate { fill: #faebe0; stroke: #e67e22; stroke-width: 1.0; stroke-dasharray: 4,2; }
@@ -16,49 +16,57 @@
 .arrow { stroke: #2980b9; stroke-width: 0.8; fill: #2980b9; }
 .center-line { stroke: #888; stroke-width: 0.5; stroke-dasharray: 8,3,2,3; }
 </style>
-<rect width="370.0" height="750.0" fill="white"/>
-<rect x="80.0" y="80.0" width="210.0" height="590.0" class="panel"/>
-<text x="15.0" y="25.0" class="title-text">Mk3 Side Panel — Woofer</text>
-<text x="15.0" y="43.0" class="title-text">Cutout &amp; Hole Layout</text>
-<text x="15.0" y="44.0" class="subtitle">Panel: 420 × 1180 mm, 22 mm birch ply (flat,</text>
-<text x="15.0" y="57.0" class="subtitle">no roundover)</text>
-<circle cx="185.0" cy="410.0" r="83.0" class="rebate"/>
-<circle cx="185.0" cy="410.0" r="71.0" class="cutout"/>
-<line x1="175.0" y1="410.0" x2="195.0" y2="410.0" class="center-line"/>
-<line x1="185.0" y1="400.0" x2="185.0" y2="420.0" class="center-line"/>
-<circle cx="264.8" cy="410.0" r="1.5" class="pilot"/>
-<circle cx="241.4" cy="466.4" r="1.5" class="pilot"/>
-<circle cx="185.0" cy="489.8" r="1.5" class="pilot"/>
-<circle cx="128.6" cy="466.4" r="1.5" class="pilot"/>
-<circle cx="105.2" cy="410.0" r="1.5" class="pilot"/>
-<circle cx="128.6" cy="353.6" r="1.5" class="pilot"/>
-<circle cx="185.0" cy="330.2" r="1.5" class="pilot"/>
-<circle cx="241.4" cy="353.6" r="1.5" class="pilot"/>
-<text x="185.0" y="315.0" class="label-driver">GRS 12SW-4HE  Ø284 cut  Ø332 frame  8×Ø5.5</text>
-<text x="185.0" y="513.0" class="label-sm">(2nd woofer opposite side, same z)</text>
-<line x1="80.0" y1="670.0" x2="80.0" y2="655.0" class="dim-line"/>
-<line x1="290.0" y1="670.0" x2="290.0" y2="655.0" class="dim-line"/>
-<line x1="80.0" y1="655.0" x2="290.0" y2="655.0" class="dim-line"/>
-<polygon points="80.0,655.0 84.0,653.0 84.0,657.0" class="arrow"/>
-<polygon points="290.0,655.0 286.0,653.0 286.0,657.0" class="arrow"/>
-<text x="185.0" y="651.0" class="dim-text">420</text>
-<line x1="100.0" y1="80.0" x2="115.0" y2="80.0" class="dim-line"/>
-<line x1="100.0" y1="670.0" x2="115.0" y2="670.0" class="dim-line"/>
-<line x1="115.0" y1="80.0" x2="115.0" y2="670.0" class="dim-line"/>
-<polygon points="115.0,80.0 113.0,84.0 117.0,84.0" class="arrow"/>
-<polygon points="115.0,670.0 113.0,666.0 117.0,666.0" class="arrow"/>
-<text x="129.0" y="375.0" class="dim-text-v" transform="rotate(-90 129.0 375.0)">1180</text>
-<line x1="70.0" y1="670.0" x2="85.0" y2="670.0" class="dim-line"/>
-<line x1="70.0" y1="410.0" x2="85.0" y2="410.0" class="dim-line"/>
-<line x1="85.0" y1="670.0" x2="85.0" y2="410.0" class="dim-line"/>
-<polygon points="85.0,670.0 83.0,674.0 87.0,674.0" class="arrow"/>
-<polygon points="85.0,410.0 83.0,406.0 87.0,406.0" class="arrow"/>
-<text x="99.0" y="540.0" class="dim-text-v" transform="rotate(-90 99.0 540.0)">z=520</text>
-<line x1="185.0" y1="75.0" x2="185.0" y2="675.0" class="center-line"/>
-<line x1="85.0" y1="590.0" x2="285.0" y2="590.0" class="center-line"/>
-<text x="298.0" y="593.0" class="label-sm">shelf z=160</text>
-<line x1="85.0" y1="505.0" x2="285.0" y2="505.0" class="center-line"/>
-<text x="298.0" y="508.0" class="label-sm">shelf z=330</text>
-<line x1="85.0" y1="305.0" x2="285.0" y2="305.0" class="center-line"/>
-<text x="298.0" y="308.0" class="label-sm">shelf z=730</text>
+<rect width="520" height="865" fill="white"/>
+<text x="15.0" y="24.0" class="title-text">Mk3 Side Panel — Woofer Cutout &amp; Hole Layout</text>
+<text x="15.0" y="42.0" class="subtitle">398 × 1180 mm, 22 mm ply, seen from outside</text>
+<text x="15.0" y="752.0" class="note">Woofer GRS 12SW-4HE: hole Ø282, centre 188 mm from the FRONT edge and 520 mm from the bottom.</text>
+<text x="15.0" y="765.0" class="note">8 pilots Ø3 on Ø295. The driver's slots are 5.5 × 8.5 mm. Its frame (Ø308) lies on the panel.</text>
+<text x="15.0" y="778.0" class="note">Only 3.8 mm of wood is left between slot and hole: measure the driver and make a test cut</text>
+<text x="15.0" y="791.0" class="note">   first.</text>
+<text x="15.0" y="804.0" class="note">Thin dash-dot lines: underside of the ring shelves (inside). The two sides are mirror images.</text>
+<rect x="160.5" y="90.0" width="199.0" height="590.0" class="panel"/>
+<circle cx="265.5" cy="420.0" r="77.0" class="rebate"/>
+<circle cx="265.5" cy="420.0" r="70.5" class="cutout"/>
+<line x1="255.5" y1="420.0" x2="275.5" y2="420.0" class="center-line"/>
+<line x1="265.5" y1="410.0" x2="265.5" y2="430.0" class="center-line"/>
+<circle cx="339.2" cy="420.0" r="1.5" class="pilot"/>
+<circle cx="317.6" cy="472.1" r="1.5" class="pilot"/>
+<circle cx="265.5" cy="493.8" r="1.5" class="pilot"/>
+<circle cx="213.4" cy="472.1" r="1.5" class="pilot"/>
+<circle cx="191.8" cy="420.0" r="1.5" class="pilot"/>
+<circle cx="213.4" cy="367.9" r="1.5" class="pilot"/>
+<circle cx="265.5" cy="346.2" r="1.5" class="pilot"/>
+<circle cx="317.6" cy="367.9" r="1.5" class="pilot"/>
+<line x1="165.5" y1="600.0" x2="354.5" y2="600.0" class="center-line"/>
+<text x="399.5" y="603.0" class="label-sm">shelf z=160</text>
+<line x1="165.5" y1="515.0" x2="354.5" y2="515.0" class="center-line"/>
+<text x="399.5" y="518.0" class="label-sm">shelf z=330</text>
+<line x1="165.5" y1="315.0" x2="354.5" y2="315.0" class="center-line"/>
+<text x="399.5" y="318.0" class="label-sm">shelf z=730</text>
+<text x="335.5" y="106.0" class="label-sm">FRONT</text>
+<text x="184.5" y="106.0" class="label-sm">BACK</text>
+<line x1="160.5" y1="682.0" x2="160.5" y2="712.0" class="dim-line"/>
+<line x1="359.5" y1="682.0" x2="359.5" y2="712.0" class="dim-line"/>
+<line x1="160.5" y1="708.0" x2="359.5" y2="708.0" class="dim-line"/>
+<polygon points="160.5,708.0 164.5,706.0 164.5,710.0" class="arrow"/>
+<polygon points="359.5,708.0 355.5,706.0 355.5,710.0" class="arrow"/>
+<text x="260.0" y="704.0" class="dim-text">398</text>
+<line x1="158.5" y1="90.0" x2="132.5" y2="90.0" class="dim-line"/>
+<line x1="158.5" y1="680.0" x2="132.5" y2="680.0" class="dim-line"/>
+<line x1="136.5" y1="90.0" x2="136.5" y2="680.0" class="dim-line"/>
+<polygon points="136.5,90.0 134.5,94.0 138.5,94.0" class="arrow"/>
+<polygon points="136.5,680.0 134.5,676.0 138.5,676.0" class="arrow"/>
+<text x="131.5" y="385.0" class="dim-text-v" transform="rotate(-90 131.5 385.0)">H=1180</text>
+<line x1="158.5" y1="420.0" x2="108.5" y2="420.0" class="dim-line"/>
+<line x1="158.5" y1="680.0" x2="108.5" y2="680.0" class="dim-line"/>
+<line x1="112.5" y1="420.0" x2="112.5" y2="680.0" class="dim-line"/>
+<polygon points="112.5,420.0 110.5,424.0 114.5,424.0" class="arrow"/>
+<polygon points="112.5,680.0 110.5,676.0 114.5,676.0" class="arrow"/>
+<text x="107.5" y="550.0" class="dim-text-v" transform="rotate(-90 107.5 550.0)">z=520</text>
+<line x1="265.5" y1="88.0" x2="265.5" y2="72.0" class="dim-line"/>
+<line x1="359.5" y1="88.0" x2="359.5" y2="72.0" class="dim-line"/>
+<line x1="265.5" y1="76.0" x2="359.5" y2="76.0" class="dim-line"/>
+<polygon points="265.5,76.0 269.5,74.0 269.5,78.0" class="arrow"/>
+<polygon points="359.5,76.0 355.5,74.0 355.5,78.0" class="arrow"/>
+<text x="312.5" y="72.0" class="dim-text">188</text>
 </svg>

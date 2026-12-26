@@ -23,14 +23,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 
+import cabinet_params as params
+
 c_speed = 343.0
 
 # ============================================================
 #  Cabinet geometry (from cad/cabinet.scad)
 # ============================================================
-W = 0.300      # cabinet width [m]
-D = 0.420      # cabinet depth [m]
-H = 1.180      # cabinet height [m]
+W = params.W / 1000      # cabinet width [m]
+D = params.D / 1000      # cabinet depth [m]
+H = params.H / 1000      # cabinet height [m]
 
 # Driver positions (millimetres from CAD → metres)
 woofer_z = 0.520       # woofer pair centre height
@@ -178,7 +180,7 @@ def woofer_directivity_horizontal(theta_deg, freq):
     Since they're on opposite sides of the cabinet:
     - Left-right asymmetry at close range
     - At far field (>> W), they look like a single source at cabinet centre
-    - The W=300 mm spacing causes comb filtering at higher frequencies
+    - The cabinet width W between them causes comb filtering at higher frequencies
     """
     Sd = 504e-4
     r_eff = np.sqrt(Sd / np.pi)
@@ -189,7 +191,7 @@ def woofer_directivity_horizontal(theta_deg, freq):
     piston = piston_directivity(theta_deg, ka)
     
     # Array interference from the push-push spacing
-    # The woofers are separated by W = 300 mm across the cabinet
+    # The woofers are separated by W across the cabinet
     if freq < 200:  # only above 200 Hz does the spacing matter
         array = array_interference(theta_deg, freq, W)
         return piston + array

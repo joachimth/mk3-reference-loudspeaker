@@ -87,8 +87,8 @@ headroom, directivity match, vertical lobing, and system sum flatness.
 **Optimal band: 1100-1200 Hz** (scores 8.1-8.2, statistically tied).
 
 **Why 1100 Hz is chosen over 1200 Hz despite identical scores:**
-- Below broadside null (1147 Hz for 150mm c-c) — the null is fully outside
-  the active crossover band, not partially inside it
+- Close to the broadside null (~1040 Hz for 165 mm c-c, where 1200 Hz is further
+  above it)
 - Better DI match (4.6 vs 5.1 dB) — closer to 18W's near-omni region
 - Fs margin of 350 Hz is already comfortable — additional margin has
   diminishing returns (the sigmoid scoring reflects this)
@@ -100,7 +100,7 @@ measurement shows the 18W has cone breakup or directivity issues at 1100 Hz.
 
 - **Fs margin:** 350 Hz above the 750 Hz resonance — comfortable, no distortion test gate required.
 - **Directivity match:** At 1100 Hz the 18W midrange is closer to omni, giving a smaller DI step (4.6 dB mismatch).
-- **Vertical lobing:** The broadside null for 150mm c-c is at 1147 Hz — just above the 1100 Hz crossover. The LR4 rolloff suppresses the null almost entirely. At ±15° the ripple is under 0.7 dB.
+- **Vertical lobing:** The broadside null for 165 mm c-c is at ~1040 Hz, close to the 1100 Hz crossover. It is straight up and down, not in the listening window. At ±15° the loss is ~0.8 dB (calculated; the sweep itself used 150 mm, where it is ~0.7 dB).
 - **Excursion headroom:** The SB26STAC's 0.6mm Xmax gives +8.1 dB more max SPL at 1100 Hz.
 
 **Midrange low-pass:** 1100 Hz LR4
@@ -134,12 +134,12 @@ For d = 140 mm and θ = 90° (broadside null):
 f_null = 344 / (2 × 0.14) ≈ 1229 Hz
 ```
 
-For d = 150 mm (practical minimum before 18W frames touch):
+For d = 165 mm (the physical minimum with these flanges, DD-016):
 ```
-f_null = 344 / (2 × 0.15) ≈ 1147 Hz
+f_null = 344 / (2 × 0.165) ≈ 1042 Hz
 ```
 
-At the 1100 Hz crossover, the broadside null (1147 Hz for 150mm c-c) sits **just above** the crossover frequency. The LR4 rolloff means the tweeter is already -6 dB at 1100 Hz and dropping fast, so the null at 1147 Hz is strongly suppressed. At ±15° the ripple is under 0.7 dB.
+At the 1100 Hz crossover the broadside null (~1040 Hz for 165 mm c-c) is **close to** the crossover frequency. It lies straight up and down. Within ±15° of the listening axis the loss at 1100 Hz is ~0.8 dB.
 
 Shorter c-c spacing reduces lobing severity and pushes the null higher. Increasing the crossover frequency with the same c-c spacing worsens the lobing.
 

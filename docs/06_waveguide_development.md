@@ -133,10 +133,10 @@ model seats the flange *behind* the flush mouth plane (see
 the mouth roundover can be enlarged (parameter `Lr`) so it rolls into the baffle
 with continuous curvature, and the baffle opening itself should carry a matching
 roundover.
-- The midrange cutout is immediately below the waveguide; the gap between them sets the c-c distance
-- The nominal c-c target is 140 mm, but the realistic buildable value is ~150 mm
-  (DD-011 caveat); the narrow vertical mouth (~173 mm) of the asymmetric waveguide
-  helps keep this tight without lobing. The `cabinet.scad` model uses 150 mm.
+- The midrange cutout is immediately above the waveguide; the gap between them sets the c-c distance
+- The c-c spacing is 165 mm, the least these flanges allow (DD-016; the earlier target was
+  140 mm, DD-011); the narrow vertical mouth (~173 mm) of the asymmetric waveguide
+  helps keep this tight without lobing.
 
 ---
 

@@ -20,11 +20,11 @@ Grouped by area. The critical path to prototype is marked 🔴.
 
 ### Cabinet CAD
 
-- [ ] **Verify mid chamber net volume** from `cabinet.scad` solid model — target 5.7 L.
-- [ ] **Verify woofer mounting depth** fits 22 mm wall — check GRS 12SW-4HE spec (~136 mm total depth, opposed magnets have only ~4 mm gap in 276 mm internal width).
-- [ ] **Confirm driver cutout diameters** — woofer 284 mm (GRS 12SW-4HE datasheet) and midrange 124 mm are estimates. Get exact values from datasheets / physical measurement.
-- [x] **Verify divider plate position** in `cabinet.scad` — angled 12° divider plate separates mid chamber from bass volume. Net volume verification pending physical build.
-- [x] **Add vertical braces** to `cabinet.scad` — two vertical shelf braces in bass volume at ±120 mm from woofer center, with woofer basket clearance cutouts.
+- [ ] **Verify the net volumes** on the finished box — calculated ~93.5 L bass and ~11 L mid (DD-019).
+- [ ] **Verify woofer mounting depth** fits 22 mm wall — check GRS 12SW-4HE spec on the physical drivers (148 mm behind the flange; ~24 mm between the opposed magnets at 276 mm inside).
+- [ ] **Confirm driver cutout diameters** — woofer Ø282 mm and midrange Ø145.3 mm come from the manufacturers' drawings. Check them on the drivers before cutting.
+- [x] **Verify divider plate position** in `cabinet.scad` — angled 19° divider plate separates mid chamber from bass volume. Net volume verification pending physical build.
+- [x] **Add braces** to `cabinet.scad` — three ring shelves and two brace bars at the woofer line.
 - [ ] **Export STEP file** from cabinet + waveguide models.
 
 ### DSP platform

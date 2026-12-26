@@ -118,7 +118,7 @@ datasheet value. Two possible explanations:
 
 **Crossover impact:** The midrange operates 200-1100 Hz with 200 Hz BW4 high-pass.
 Fs at 69 Hz is still well below 200 Hz, so the crossover design is not threatened.
-But the higher Qts means the sealed mid chamber (5.7 L) will have a higher Qtc
+But the higher Qts means the sealed mid chamber (~11 L) will have a higher Qtc
 and Fc than simulated. Re-run the mid chamber simulation with DATS values.
 
 **Break-in update (5 hours, Jul 25):**
